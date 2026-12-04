@@ -150,7 +150,34 @@
 
           <div class="hero__media" data-reveal style="--reveal-delay: 100ms">
             <div class="hero__frame" id="heroFrame">
-              <img src="img/hero-photo.jpg" alt="Финишная проточка тормозного диска на станке" width="960" height="1280" loading="eager">
+              <video
+                class="hero__video"
+                id="heroVideo"
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="metadata"
+                poster="img/hero-photo.jpg"
+                aria-label="Видео работы токарного станка при проточке тормозного диска"
+              >
+                <source src="video/lathe-loop.mp4" type="video/mp4">
+              </video>
+              <button
+                class="hero__video-toggle"
+                id="heroVideoToggle"
+                type="button"
+                aria-label="Пауза видео"
+                aria-pressed="false"
+              >
+                <svg class="icon-pause" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="6" y="4" width="4" height="16"/>
+                  <rect x="14" y="4" width="4" height="16"/>
+                </svg>
+                <svg class="icon-play" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                  <polygon points="6 4 20 12 6 20 6 4"/>
+                </svg>
+              </button>
               <div class="hero__chip">
                 <span class="hero__chip-label">Стоимость от</span>
                 <span class="hero__chip-value mono">1 000 ₽ / шт</span>

@@ -4,11 +4,61 @@ document.addEventListener('DOMContentLoaded', () => {
   const burgerBtn = document.getElementById('burgerBtn');
   const mobileMenu = document.getElementById('mobileMenu');
   const heroFrame = document.getElementById('heroFrame');
+  const heroVideo = document.getElementById('heroVideo');
+  const heroVideoToggle = document.getElementById('heroVideoToggle');
   const mobileBar = document.getElementById('mobileBar');
   const contactsSection = document.getElementById('contacts');
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hasFinePointer = window.matchMedia('(pointer: fine)').matches;
+
+  // Hero looping background video
+  if (heroVideo) {
+    let manualPaused = prefersReducedMotion;
+    const pauseIcon = heroVideoToggle?.querySelector('.icon-pause');
+    const playIcon = heroVideoToggle?.querySelector('.icon-play');
+
+    const syncVideoToggleUI = (isPaused) => {
+      if (!heroVideoToggle) return;
+      heroVideoToggle.setAttribute('aria-pressed', String(isPaused));
+      heroVideoToggle.setAttribute('aria-label', isPaused ? 'Воспроизвести видео' : 'Пауза видео');
+      pauseIcon?.toggleAttribute('hidden', isPaused);
+      playIcon?.toggleAttribute('hidden', !isPaused);
+    };
+
+    if (prefersReducedMotion) {
+      heroVideo.pause();
+      syncVideoToggleUI(true);
+    }
+
+    heroVideoToggle?.addEventListener('click', () => {
+      if (heroVideo.paused) {
+        manualPaused = false;
+        heroVideo.play().catch(() => {});
+        syncVideoToggleUI(false);
+      } else {
+        manualPaused = true;
+        heroVideo.pause();
+        syncVideoToggleUI(true);
+      }
+    });
+
+    if ('IntersectionObserver' in window) {
+      const videoObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) {
+              heroVideo.pause();
+            } else if (!manualPaused) {
+              heroVideo.play().catch(() => {});
+            }
+          });
+        },
+        { threshold: 0.1 }
+      );
+      videoObserver.observe(heroVideo);
+    }
+  }
 
   let ticking = false;
   const updateScrollUI = () => {

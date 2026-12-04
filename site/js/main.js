@@ -1,18 +1,10 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const header = document.querySelector('.header');
-  const scrollProgress = document.getElementById('scrollProgress');
-  const burgerBtn = document.getElementById('burgerBtn');
-  const mobileMenu = document.getElementById('mobileMenu');
-  const heroFrame = document.getElementById('heroFrame');
-  const heroVideo = document.getElementById('heroVideo');
-  const heroVideoToggle = document.getElementById('heroVideoToggle');
-  const mobileBar = document.getElementById('mobileBar');
-  const contactsSection = document.getElementById('contacts');
-
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const hasFinePointer = window.matchMedia('(pointer: fine)').matches;
 
   // Hero looping background video
+  const heroVideo = document.getElementById('heroVideo');
+  const heroVideoToggle = document.getElementById('heroVideoToggle');
+
   if (heroVideo) {
     let manualPaused = prefersReducedMotion;
     const pauseIcon = heroVideoToggle?.querySelector('.icon-pause');
@@ -60,40 +52,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  let ticking = false;
-  const updateScrollUI = () => {
-    const scrollY = window.scrollY;
-    if (header) {
-      header.classList.toggle('header--scrolled', scrollY > 24);
-    }
-    if (scrollProgress) {
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const ratio = docHeight > 0 ? Math.min(1, Math.max(0, scrollY / docHeight)) : 0;
-      scrollProgress.style.transform = `scaleX(${ratio})`;
-    }
-    if (heroFrame && hasFinePointer && !prefersReducedMotion && window.innerWidth > 1060) {
-      const offset = Math.min(28, scrollY * 0.06);
-      heroFrame.style.transform = `translate3d(0, ${offset}px, 0)`;
-    } else if (heroFrame) {
-      heroFrame.style.transform = '';
-    }
-    ticking = false;
-  };
-
-  updateScrollUI();
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (!ticking) {
-        window.requestAnimationFrame(updateScrollUI);
-        ticking = true;
-      }
-    },
-    { passive: true }
-  );
-  window.addEventListener('resize', updateScrollUI, { passive: true });
-
   // Mobile menu
+  const burgerBtn = document.getElementById('burgerBtn');
+  const mobileMenu = document.getElementById('mobileMenu');
+
   const setMenuOpen = (isOpen) => {
     if (!burgerBtn || !mobileMenu) return;
     burgerBtn.setAttribute('aria-expanded', String(isOpen));
@@ -112,52 +74,37 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Hide mobile sticky bar when contacts section is visible
-  if (mobileBar && contactsSection && 'IntersectionObserver' in window) {
+  // Hide mobile sticky bar while Hero (which already has main CTA), Visit block, or Footer is visible
+  const mobileBar = document.getElementById('mobileBar');
+  const heroSection = document.getElementById('hero');
+  const directionsSection = document.getElementById('directions');
+  const footerSection = document.getElementById('contact');
+
+  if (mobileBar && 'IntersectionObserver' in window) {
+    mobileBar.classList.add('is-hidden');
+    const visibleTargets = new Set();
     const barObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          mobileBar.classList.toggle('is-hidden', entry.isIntersecting);
-        });
-      },
-      { threshold: 0.15 }
-    );
-    barObserver.observe(contactsSection);
-  }
-
-  // Scroll Reveal
-  const revealEls = Array.from(document.querySelectorAll('[data-reveal]'));
-  if ('IntersectionObserver' in window && !prefersReducedMotion) {
-    const observer = new IntersectionObserver(
-      (entries, obs) => {
-        entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            obs.unobserve(entry.target);
+            visibleTargets.add(entry.target);
+          } else {
+            visibleTargets.delete(entry.target);
           }
         });
+        mobileBar.classList.toggle('is-hidden', visibleTargets.size > 0);
       },
-      { threshold: 0.1, rootMargin: '0px 0px -32px 0px' }
+      { threshold: 0.1 }
     );
-    revealEls.forEach((el) => observer.observe(el));
-  } else {
-    revealEls.forEach((el) => el.classList.add('is-visible'));
+    if (heroSection) barObserver.observe(heroSection);
+    if (directionsSection) barObserver.observe(directionsSection);
+    if (footerSection) barObserver.observe(footerSection);
   }
 
-  // Cursor Spotlight
-  if (hasFinePointer) {
-    document.querySelectorAll('[data-spotlight]').forEach((card) => {
-      card.addEventListener('pointermove', (e) => {
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-        card.style.setProperty('--my', `${e.clientY - rect.top}px`);
-      });
-    });
-  }
-
-  // Interactive Single-Disc Before / After Comparison
-  const compareBlock = document.getElementById('beforeAfter');
-  const compareStage = compareBlock?.querySelector('.compare-stage');
+  // Interactive Single-Disc Before / After Comparison (1:1 pointer tracking, direct DOM writes)
+  const compareStage = document.getElementById('compareStage');
+  const compareBeforeWrap = document.getElementById('compareBeforeWrap');
+  const compareDivider = document.getElementById('compareDivider');
   const compareRange = document.getElementById('compareRange');
   const compareBeforeImg = document.getElementById('compareBeforeImg');
   const compareAfterImg = document.getElementById('compareAfterImg');
@@ -178,21 +125,64 @@ document.addEventListener('DOMContentLoaded', () => {
     },
   };
 
-  if (compareBlock && compareRange) {
-    const updateComparePos = (value) => {
-      const clamped = Math.min(100, Math.max(0, Number(value)));
-      compareBlock.style.setProperty('--pos', `${clamped}%`);
+  if (compareStage && compareBeforeWrap && compareDivider && compareRange) {
+    let currentPct = 50;
+    let hasInteracted = false;
+    let activePointerId = null;
+
+    const applyComparePosition = (pct) => {
+      currentPct = Math.min(100, Math.max(0, Number(pct)));
+      const width = compareStage.clientWidth;
+      const xPx = (width * currentPct) / 100;
+      compareBeforeWrap.style.clipPath = `inset(0 ${100 - currentPct}% 0 0)`;
+      compareDivider.style.transform = `translate3d(${xPx}px, 0, 0)`;
     };
 
-    let hasInteracted = false;
-    compareRange.addEventListener('input', (e) => {
+    const updateFromClientX = (clientX) => {
+      const rect = compareStage.getBoundingClientRect();
+      if (!rect.width) return;
+      const pct = ((clientX - rect.left) / rect.width) * 100;
+      const clamped = Math.min(100, Math.max(0, pct));
+      compareRange.value = String(Math.round(clamped));
+      applyComparePosition(clamped);
+    };
+
+    applyComparePosition(50);
+    window.addEventListener('resize', () => applyComparePosition(currentPct), { passive: true });
+
+    compareRange.addEventListener('pointerdown', (e) => {
+      if (activePointerId !== null) return;
+      activePointerId = e.pointerId;
       hasInteracted = true;
-      compareStage?.classList.remove('is-hinting');
-      updateComparePos(e.target.value);
+      compareStage.classList.remove('is-hinting');
+      compareRange.setPointerCapture?.(e.pointerId);
+      updateFromClientX(e.clientX);
     });
 
-    // Subtle nudge animation on first view to show interactivity
-    if (!prefersReducedMotion && compareStage && 'IntersectionObserver' in window) {
+    compareRange.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== activePointerId) return;
+      updateFromClientX(e.clientX);
+    });
+
+    const releasePointer = (e) => {
+      if (e.pointerId !== activePointerId) return;
+      activePointerId = null;
+      compareRange.releasePointerCapture?.(e.pointerId);
+    };
+
+    compareRange.addEventListener('pointerup', releasePointer);
+    compareRange.addEventListener('pointercancel', releasePointer);
+
+    // Keyboard & accessibility input fallback
+    compareRange.addEventListener('input', (e) => {
+      if (activePointerId !== null) return;
+      hasInteracted = true;
+      compareStage.classList.remove('is-hinting');
+      applyComparePosition(e.target.value);
+    });
+
+    // Subtle nudge animation on first view
+    if (!prefersReducedMotion && 'IntersectionObserver' in window) {
       const hintObserver = new IntersectionObserver(
         (entries, obs) => {
           entries.forEach((entry) => {
@@ -200,20 +190,20 @@ document.addEventListener('DOMContentLoaded', () => {
             obs.unobserve(entry.target);
             compareStage.classList.add('is-hinting');
             window.setTimeout(() => {
-              if (!hasInteracted) updateComparePos(34);
-            }, 350);
+              if (!hasInteracted) applyComparePosition(35);
+            }, 300);
             window.setTimeout(() => {
-              if (!hasInteracted) updateComparePos(62);
-            }, 950);
+              if (!hasInteracted) applyComparePosition(62);
+            }, 880);
             window.setTimeout(() => {
               if (!hasInteracted) {
-                updateComparePos(50);
+                applyComparePosition(50);
                 compareRange.value = '50';
               }
-            }, 1550);
+            }, 1460);
             window.setTimeout(() => {
               compareStage.classList.remove('is-hinting');
-            }, 2150);
+            }, 2020);
           });
         },
         { threshold: 0.45 }
@@ -242,16 +232,15 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         compareRange.value = '50';
-        updateComparePos(50);
+        applyComparePosition(50);
       });
     });
   }
 
-  // Bento Gallery & Lightbox
+  // Bento Gallery & Smooth Lightbox
   const bentoItems = Array.from(document.querySelectorAll('#workGallery .bento-item'));
   const slides = bentoItems.map((item) => ({
     src: item.dataset.full || item.querySelector('img')?.src || '',
-    caption: item.dataset.caption || '',
     alt: item.querySelector('img')?.alt || '',
   }));
 
@@ -261,7 +250,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const lightboxPrev = document.getElementById('lightboxPrev');
   const lightboxNext = document.getElementById('lightboxNext');
   const lightboxImg = document.getElementById('lightboxImg');
-  const lightboxCaption = document.getElementById('lightboxCaption');
   const directionsMapBtn = document.getElementById('directionsMapBtn');
 
   let currentIndex = 0;
@@ -272,13 +260,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const activeSlide = slides[currentIndex];
     if (!activeSlide || !lightboxImg) return;
     lightboxImg.src = activeSlide.src;
-    lightboxImg.alt = activeSlide.caption || activeSlide.alt;
-    if (lightboxCaption) {
-      lightboxCaption.textContent = `${activeSlide.caption} (${currentIndex + 1} / ${slides.length})`;
-    }
+    lightboxImg.alt = activeSlide.alt;
   };
 
-  const openLightbox = ({ mode, index = 0, src = '', alt = '', caption = '' }) => {
+  const openLightbox = ({ mode, index = 0, src = '', alt = '' }) => {
     if (!lightbox || !lightboxImg) return;
     lastFocusedEl = document.activeElement;
     lightboxMode = mode;
@@ -293,17 +278,18 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
       lightboxImg.src = src;
       lightboxImg.alt = alt;
-      if (lightboxCaption) lightboxCaption.textContent = caption;
     }
 
-    lightbox.hidden = false;
+    lightbox.setAttribute('aria-hidden', 'false');
+    lightbox.classList.add('is-open');
     document.body.classList.add('is-locked');
     lightboxClose?.focus();
   };
 
   const closeLightbox = () => {
-    if (!lightbox || lightbox.hidden) return;
-    lightbox.hidden = true;
+    if (!lightbox || !lightbox.classList.contains('is-open')) return;
+    lightbox.classList.remove('is-open');
+    lightbox.setAttribute('aria-hidden', 'true');
     lightboxMode = null;
     document.body.classList.remove('is-locked');
     if (lastFocusedEl instanceof HTMLElement) {
@@ -323,8 +309,7 @@ document.addEventListener('DOMContentLoaded', () => {
       openLightbox({
         mode: 'single',
         src: mapImg?.getAttribute('src') || 'img/directions-map.jpg',
-        alt: mapImg?.getAttribute('alt') || 'Схема проезда',
-        caption: 'Коломна, проспект Кирова, 58г — на развилке налево, бокс № 157',
+        alt: mapImg?.getAttribute('alt') || 'Схема проезда к боксу № 157',
       });
     });
   }
@@ -340,22 +325,28 @@ document.addEventListener('DOMContentLoaded', () => {
   lightboxBackdrop?.addEventListener('click', closeLightbox);
   lightboxClose?.addEventListener('click', closeLightbox);
 
-  // Touch swipe inside Lightbox
+  // Touch swipe inside Lightbox with velocity-aware flick detection
   if (lightbox) {
     let touchStartX = 0;
+    let touchStartTime = 0;
+
     lightbox.addEventListener(
       'touchstart',
       (e) => {
         touchStartX = e.changedTouches[0].clientX;
+        touchStartTime = Date.now();
       },
       { passive: true }
     );
+
     lightbox.addEventListener(
       'touchend',
       (e) => {
         if (lightboxMode !== 'gallery') return;
         const diffX = e.changedTouches[0].clientX - touchStartX;
-        if (Math.abs(diffX) > 40) {
+        const elapsed = Math.max(1, Date.now() - touchStartTime);
+        const velocity = Math.abs(diffX) / elapsed;
+        if (Math.abs(diffX) > 48 || (Math.abs(diffX) > 16 && velocity > 0.11)) {
           showRelativeSlide(diffX < 0 ? 1 : -1);
         }
       },
@@ -365,7 +356,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (lightbox && !lightbox.hidden) {
+      if (lightbox?.classList.contains('is-open')) {
         closeLightbox();
       } else if (burgerBtn?.getAttribute('aria-expanded') === 'true') {
         setMenuOpen(false);
@@ -373,7 +364,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    if (lightbox && !lightbox.hidden && lightboxMode === 'gallery') {
+    if (lightbox?.classList.contains('is-open') && lightboxMode === 'gallery') {
       if (e.key === 'ArrowLeft') {
         showRelativeSlide(-1);
       } else if (e.key === 'ArrowRight') {

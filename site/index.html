@@ -2,7 +2,8 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#F4F3EF">
   <title>Точка Проточки | Проточка тормозных дисков и барабанов в Коломне</title>
   <meta name="description" content="Проточка уже снятых тормозных дисков и барабанов в Коломне. От 1 000 ₽/шт. Работаем по записи, можно подождать на месте. Проспект Кирова, 58г, бокс № 157.">
   <meta property="og:title" content="Точка Проточки | Проточка тормозных дисков и барабанов в Коломне">
@@ -14,14 +15,13 @@
   <meta property="og:image:height" content="630">
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png">
-  <script>document.documentElement.classList.add('js');</script>
   <link rel="stylesheet" href="css/styles.css">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "AutoRepair",
     "name": "Точка Проточки",
-    "description": "Профессиональная проточка уже снятых тормозных дисков и барабанов для легковых автомобилей в Коломне. Работаем по записи.",
+    "description": "Проточка уже снятых тормозных дисков и барабанов для легковых автомобилей в Коломне. Работаем по записи.",
     "url": "https://tochka-protochki.ru/",
     "telephone": ["+7-991-661-71-36", "+7-919-728-78-79"],
     "address": {
@@ -34,40 +34,30 @@
   </script>
 </head>
 <body>
-  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  <a class="skip-link" href="#main">Перейти к содержанию</a>
 
-  <header class="header" id="top">
-    <div class="container header__inner">
-      <a class="logo" href="#hero" aria-label="Точка Проточки — наверх">
-        <span class="logo__mark">
-          <img src="img/icon-logo.png" alt="Точка Проточки" width="38" height="38">
-        </span>
-        <span class="logo__text">
-          <span class="logo__name">Точка Проточки</span>
-          <span class="logo__city">г. Коломна</span>
+  <header class="nav-bar" id="top">
+    <div class="wrap nav-bar__inner">
+      <a class="brand" href="#hero" aria-label="Точка Проточки — в начало">
+        <img class="brand__mark" src="img/icon-logo.png" alt="" width="36" height="36">
+        <span class="brand__text">
+          <span class="brand__name">Точка Проточки</span>
+          <span class="brand__place">Коломна</span>
         </span>
       </a>
 
-      <nav class="nav" aria-label="Основная навигация">
-        <a class="nav__link" href="#symptoms">Когда нужна</a>
-        <a class="nav__link" href="#before-after">До / после</a>
-        <a class="nav__link" href="#prices">Цены</a>
-        <a class="nav__link" href="#process">Как работаем</a>
-        <a class="nav__link" href="#gallery">Примеры</a>
-        <a class="nav__link" href="#directions">Проезд</a>
+      <nav class="nav-links" aria-label="Разделы страницы">
+        <a href="#symptoms">Когда нужна</a>
+        <a href="#before-after">До и после</a>
+        <a href="#prices">Цены</a>
+        <a href="#process">Как работаем</a>
+        <a href="#gallery">Примеры</a>
+        <a href="#directions">Проезд</a>
       </nav>
 
-      <div class="header__actions">
-        <div class="header__call-meta">
-          <a class="header__phone mono" href="tel:+79916617136">+7 (991) 661-71-36</a>
-          <span class="header__note">Работаем по записи</span>
-        </div>
-        <a class="btn btn--primary btn--sm header__cta" href="tel:+79916617136">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-          </svg>
-          <span>Позвонить</span>
-        </a>
+      <div class="nav-actions">
+        <a class="nav-phone mono" href="tel:+79916617136">+7 (991) 661-71-36</a>
+        <a class="btn btn--primary btn--sm" href="tel:+79916617136">Записаться по телефону</a>
       </div>
 
       <button
@@ -85,57 +75,40 @@
     </div>
 
     <div class="mobile-menu" id="mobileMenu" hidden>
-      <div class="container mobile-menu__inner">
-        <nav class="mobile-menu__nav" aria-label="Мобильное меню">
-          <a class="mobile-menu__link" href="#symptoms">Когда нужна проточка</a>
-          <a class="mobile-menu__link" href="#before-after">Сравнение «до / после»</a>
-          <a class="mobile-menu__link" href="#prices">Цены</a>
-          <a class="mobile-menu__link" href="#process">Как мы работаем</a>
-          <a class="mobile-menu__link" href="#gallery">Примеры работ</a>
-          <a class="mobile-menu__link" href="#directions">Схема проезда</a>
-          <a class="mobile-menu__link" href="#contacts">Контакты</a>
+      <div class="wrap mobile-menu__inner">
+        <nav class="mobile-menu__nav" aria-label="Мобильная навигация">
+          <a href="#symptoms">Когда нужна проточка</a>
+          <a href="#before-after">До и после</a>
+          <a href="#prices">Цены на проточку</a>
+          <a href="#process">Как проходит работа</a>
+          <a href="#gallery">Примеры работ</a>
+          <a href="#directions">Как добраться</a>
         </nav>
-        <div class="mobile-menu__contacts">
-          <span class="mobile-menu__status">Работаем по записи · Снятые диски и барабаны</span>
+        <div class="mobile-menu__meta">
           <a class="mobile-menu__phone mono" href="tel:+79916617136">+7 (991) 661-71-36</a>
           <a class="mobile-menu__phone mono" href="tel:+79197287879">+7 (919) 728-78-79</a>
-          <p class="mobile-menu__address">г. Коломна, проспект Кирова, 58г, бокс № 157</p>
+          <p class="mobile-menu__addr">г. Коломна, проспект Кирова, 58г, бокс № 157 · Работаем по записи</p>
         </div>
       </div>
     </div>
   </header>
 
-  <main>
-    <section class="hero" id="hero">
-      <div class="hero__grid-bg" aria-hidden="true"></div>
-      <div class="hero__glow" aria-hidden="true"></div>
-
-      <div class="container hero__inner">
-        <div class="hero__split">
-          <div class="hero__content" data-reveal>
-            <div class="hero__badge">
-              <span class="hero__badge-dot" aria-hidden="true"></span>
-              <span>Коломна · пр. Кирова, 58г, бокс 157</span>
-            </div>
-
-            <h1 class="hero__title" data-reveal-lines>
-              Проточка тормозных дисков и&nbsp;барабанов в&nbsp;<span class="text-gradient">Коломне</span>
-            </h1>
-
-            <p class="hero__subtitle">
-              Убираем биение, вибрацию и ржавчину на токарном станке. Возвращаем снятым дискам и барабанам
-              ровную рабочую поверхность — без замены на новые.
+  <main id="main">
+    <section class="section hero" id="hero">
+      <div class="wrap">
+        <div class="hero__grid">
+          <div class="hero__copy">
+            <p class="hero__location">г. Коломна, проспект Кирова, 58г, бокс № 157</p>
+            <h1 class="hero__title">Проточка тормозных дисков и&nbsp;барабанов в&nbsp;Коломне</h1>
+            <p class="hero__lead">
+              Выравниваем рабочую поверхность уже снятых дисков и барабанов на токарном станке.
+              Работаем по записи — можно подождать на месте.
             </p>
 
             <div class="hero__actions">
-              <a class="btn btn--primary btn--lg" href="tel:+79916617136">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-                </svg>
-                <span>Позвонить и записаться</span>
-              </a>
-              <a class="btn btn--glass btn--lg" href="#prices">
-                <span>Смотреть цены</span>
+              <a class="btn btn--primary btn--lg" href="tel:+79916617136">Записаться по телефону</a>
+              <a class="link-arrow" href="#prices">
+                <span>Цены от 1 000 ₽</span>
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M5 12h14"/>
                   <path d="m12 5 7 7-7 7"/>
@@ -143,12 +116,23 @@
               </a>
             </div>
 
-            <p class="hero__conditions">
-              Работаем по записи · Принимаем уже снятые диски и барабаны
-            </p>
+            <dl class="hero__specs">
+              <div class="hero__spec">
+                <dt>Проточка дисков</dt>
+                <dd class="mono">от 1 000 ₽ / шт</dd>
+              </div>
+              <div class="hero__spec">
+                <dt>Диски и барабаны</dt>
+                <dd class="mono">до 400 / 350 мм</dd>
+              </div>
+              <div class="hero__spec">
+                <dt>По записи</dt>
+                <dd>Ожидание на месте</dd>
+              </div>
+            </dl>
           </div>
 
-          <div class="hero__media" data-reveal style="--reveal-delay: 100ms">
+          <div class="hero__stage">
             <div class="hero__frame" id="heroFrame">
               <video
                 class="hero__video"
@@ -170,108 +154,83 @@
                 aria-label="Пауза видео"
                 aria-pressed="false"
               >
-                <svg class="icon-pause" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg class="icon-pause" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <rect x="6" y="4" width="4" height="16"/>
                   <rect x="14" y="4" width="4" height="16"/>
                 </svg>
-                <svg class="icon-play" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <svg class="icon-play" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
                   <polygon points="6 4 20 12 6 20 6 4"/>
                 </svg>
               </button>
-              <div class="hero__chip">
-                <span class="hero__chip-label">Стоимость от</span>
-                <span class="hero__chip-value mono">1 000 ₽ / шт</span>
-              </div>
             </div>
           </div>
         </div>
-
-        <ul class="hero__facts" aria-label="Условия и возможности" data-reveal style="--reveal-delay: 160ms">
-          <li class="hero__fact" data-spotlight>
-            <span class="hero__fact-value mono">от 1 000 ₽ / шт</span>
-            <span class="hero__fact-label">Проточка дисков, барабаны — 1 500 ₽/шт</span>
-          </li>
-          <li class="hero__fact" data-spotlight>
-            <span class="hero__fact-value">Можно подождать на месте</span>
-            <span class="hero__fact-label">Работаем по предварительной записи</span>
-          </li>
-          <li class="hero__fact" data-spotlight>
-            <span class="hero__fact-value mono">до 400 мм / до 350 мм</span>
-            <span class="hero__fact-label">Диаметр дисков и барабанов легковых авто</span>
-          </li>
-        </ul>
       </div>
     </section>
 
-    <section class="section section--surface" id="symptoms">
-      <div class="container">
-        <div class="section__head" data-reveal>
-          <span class="section__eyebrow">Когда нужна проточка</span>
-          <h2 class="section__title">Три признака, что поверхность диска пора выровнять</h2>
-        </div>
+    <section class="section" id="symptoms">
+      <div class="wrap">
+        <h2 class="section__title">Когда нужна проточка</h2>
 
-        <div class="symptoms-grid">
-          <article class="symptom-card" data-reveal data-spotlight style="--reveal-delay: 0ms">
-            <span class="symptom-card__num mono" aria-hidden="true">01</span>
-            <h3 class="symptom-card__title">Скрип и скрежет при торможении</h3>
-            <p class="symptom-card__text">
-              Поверхность диска стала неровной, колодка цепляет бороздки. Проточка выравнивает рабочую поверхность.
+        <div class="symptoms-cols">
+          <article class="symptom-col">
+            <h3 class="symptom-col__title">Скрип и скрежет при торможении</h3>
+            <p class="symptom-col__text">
+              Поверхность диска стала неровной, колодка цепляет бороздки. Проточка выравнивает рабочую плоскость.
             </p>
           </article>
 
-          <article class="symptom-card" data-reveal data-spotlight style="--reveal-delay: 90ms">
-            <span class="symptom-card__num mono" aria-hidden="true">02</span>
-            <h3 class="symptom-card__title">Вибрация в педали и руле</h3>
-            <p class="symptom-card__text">
-              Чаще всего это неравномерный износ диска. После проточки торможение снова плавное.
+          <article class="symptom-col">
+            <h3 class="symptom-col__title">Вибрация в педали и руле</h3>
+            <p class="symptom-col__text">
+              Частая причина — неравномерный износ диска. После обработки торможение снова становится плавным.
             </p>
           </article>
 
-          <article class="symptom-card" data-reveal data-spotlight style="--reveal-delay: 180ms">
-            <span class="symptom-card__num mono" aria-hidden="true">03</span>
-            <h3 class="symptom-card__title">Машина долго стояла — диски заржавели</h3>
-            <p class="symptom-card__text">
-              Ржавчина ухудшает торможение и увеличивает тормозной путь. Снимаем слой коррозии до чистого металла.
+          <article class="symptom-col">
+            <h3 class="symptom-col__title">Ржавчина после долгого простоя</h3>
+            <p class="symptom-col__text">
+              Коррозия ухудшает торможение и увеличивает тормозной путь. Снимаем слой ржавчины до чистого металла.
             </p>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="section section--base" id="before-after">
-      <div class="container">
-        <div class="section__head section__head--row" data-reveal>
-          <div>
-            <span class="section__eyebrow">Результат на одном кадре</span>
-            <h2 class="section__title">Потяните ползунок и сравните «до» и «после»</h2>
+    <section class="section band--dark" id="before-after">
+      <div class="wrap">
+        <div class="compare-layout">
+          <div class="compare-layout__side">
+            <h2 class="section__title">До и после проточки</h2>
+            <p class="compare-layout__lead">
+              Потяните разделитель на диске, чтобы увидеть поверхность до обработки и сразу после станка.
+            </p>
+
+            <div class="compare-tabs" role="tablist" aria-label="Выбор комплекта сравнения">
+              <button
+                class="compare-tab is-active"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                data-pair="1"
+              >
+                Комплект 1
+              </button>
+              <button
+                class="compare-tab"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-pair="2"
+              >
+                Комплект 2
+              </button>
+            </div>
           </div>
 
-          <div class="compare-tabs" role="tablist" aria-label="Выбор комплекта сравнения">
-            <button
-              class="compare-tab is-active"
-              type="button"
-              role="tab"
-              aria-selected="true"
-              data-pair="1"
-            >
-              Комплект 1
-            </button>
-            <button
-              class="compare-tab"
-              type="button"
-              role="tab"
-              aria-selected="false"
-              data-pair="2"
-            >
-              Комплект 2
-            </button>
-          </div>
-        </div>
-
-        <div class="compare-block" id="beforeAfter" data-reveal style="--pos: 50%">
-          <div class="compare-stage">
+          <div class="compare-stage" id="compareStage">
             <img
-              class="compare-stage__img compare-stage__img--after"
+              class="compare-stage__img"
               id="compareAfterImg"
               src="img/compare-1-after.jpg"
               alt="Тормозной диск после проточки"
@@ -279,9 +238,9 @@
               height="640"
               loading="lazy"
             >
-            <div class="compare-stage__before-wrap">
+            <div class="compare-stage__before-wrap" id="compareBeforeWrap">
               <img
-                class="compare-stage__img compare-stage__img--before"
+                class="compare-stage__img"
                 id="compareBeforeImg"
                 src="img/compare-1-before.jpg"
                 alt="Тормозной диск до проточки"
@@ -291,10 +250,10 @@
               >
             </div>
 
-            <span class="compare-stage__label compare-stage__label--before mono">ДО</span>
-            <span class="compare-stage__label compare-stage__label--after mono">ПОСЛЕ</span>
+            <span class="compare-stage__tag compare-stage__tag--before mono">ДО</span>
+            <span class="compare-stage__tag compare-stage__tag--after mono">ПОСЛЕ</span>
 
-            <div class="compare-stage__divider" aria-hidden="true">
+            <div class="compare-stage__divider" id="compareDivider" aria-hidden="true">
               <span class="compare-stage__handle">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="m8 9-4 3 4 3"/>
@@ -317,375 +276,249 @@
       </div>
     </section>
 
-    <section class="section section--surface" id="prices">
-      <div class="container">
-        <div class="section__head" data-reveal>
-          <span class="section__eyebrow">Прайс-лист</span>
-          <h2 class="section__title">Честная стоимость без доплат на месте</h2>
-        </div>
+    <section class="section" id="prices">
+      <div class="wrap">
+        <div class="prices-layout">
+          <div class="prices-layout__spec">
+            <h2 class="section__title">Цены на проточку</h2>
 
-        <div class="prices-grid">
-          <article class="price-card" data-reveal data-spotlight style="--reveal-delay: 0ms">
-            <div class="price-card__media">
-              <img src="img/price-discs.jpg" alt="Сравнение тормозного диска после проточки и до обработки" loading="lazy">
-              <span class="price-card__tag price-card__tag--after">После</span>
-              <span class="price-card__tag price-card__tag--before">До</span>
-            </div>
-            <div class="price-card__body">
-              <div class="price-card__head">
-                <h3 class="price-card__title">Проточка дисков</h3>
-                <span class="price-card__badge mono">от 1 000 ₽</span>
+            <dl class="spec-table">
+              <div class="spec-table__row">
+                <dt>Диски до 300 мм</dt>
+                <dd class="mono">1 000 ₽ / шт</dd>
               </div>
-              <ul class="price-list">
-                <li class="price-list__item">
-                  <span class="price-list__label">До 300 мм</span>
-                  <span class="price-list__value mono">1 000 ₽/шт</span>
-                </li>
-                <li class="price-list__item">
-                  <span class="price-list__label">От 300 до 340 мм включительно</span>
-                  <span class="price-list__value mono">1 250 ₽/шт</span>
-                </li>
-                <li class="price-list__item">
-                  <span class="price-list__label">Свыше 340 мм (до 400 мм)</span>
-                  <span class="price-list__value mono">1 500 ₽/шт</span>
-                </li>
-              </ul>
-              <a class="btn btn--primary btn--full" href="tel:+79916617136">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-                </svg>
-                <span>Позвонить и записаться</span>
-              </a>
-            </div>
-          </article>
-
-          <article class="price-card" data-reveal data-spotlight style="--reveal-delay: 100ms">
-            <div class="price-card__media">
-              <img src="img/price-drums.jpg" alt="Обработка на токарном станке" loading="lazy">
-            </div>
-            <div class="price-card__body">
-              <div class="price-card__head">
-                <h3 class="price-card__title">Проточка барабанов</h3>
-                <span class="price-card__badge mono">1 500 ₽</span>
+              <div class="spec-table__row">
+                <dt>Диски от 300 до 340 мм включительно</dt>
+                <dd class="mono">1 250 ₽ / шт</dd>
               </div>
-              <ul class="price-list">
-                <li class="price-list__item">
-                  <span class="price-list__label">Барабаны (до 350 мм)</span>
-                  <span class="price-list__value mono">1 500 ₽/шт</span>
-                </li>
-              </ul>
-              <p class="price-card__note">
-                Восстановление ровной геометрии рабочей поверхности и устранение овальности.
-              </p>
-              <a class="btn btn--primary btn--full" href="tel:+79916617136">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-                </svg>
-                <span>Позвонить и записаться</span>
-              </a>
-            </div>
-          </article>
-        </div>
+              <div class="spec-table__row">
+                <dt>Диски свыше 340 мм (до 400 мм)</dt>
+                <dd class="mono">1 500 ₽ / шт</dd>
+              </div>
+              <div class="spec-table__row">
+                <dt>Тормозные барабаны (до 350 мм)</dt>
+                <dd class="mono">1 500 ₽ / шт</dd>
+              </div>
+            </dl>
 
-        <p class="prices-conditions" data-reveal>
-          Принимаем уже снятые диски и барабаны · Работаем по записи · Можно подождать на месте
-        </p>
+            <p class="prices-layout__note">
+              Принимаем уже снятые диски и барабаны. Работаем по записи — можно подождать на месте.
+            </p>
+          </div>
+
+          <div class="prices-layout__media">
+            <figure class="prices-layout__shot">
+              <img src="img/price-discs.jpg" alt="Сравнение тормозного диска после проточки и до обработки" width="900" height="675" loading="lazy">
+            </figure>
+            <figure class="prices-layout__shot">
+              <img src="img/price-drums.jpg" alt="Обработка тормозной детали на токарном станке" width="900" height="675" loading="lazy">
+            </figure>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="section section--base" id="process">
-      <div class="container">
-        <div class="section__head" data-reveal>
-          <span class="section__eyebrow">Порядок работы</span>
-          <h2 class="section__title">Как мы работаем</h2>
-        </div>
+    <section class="section band--tinted" id="process">
+      <div class="wrap">
+        <h2 class="section__title">Как проходит работа</h2>
 
-        <ol class="process-grid">
-          <li class="process-step" data-reveal style="--reveal-delay: 0ms">
-            <span class="process-step__num mono">01</span>
-            <h3 class="process-step__title">Позвоните и запишитесь</h3>
-            <p class="process-step__text">Договоримся о удобном для вас времени визита.</p>
+        <ol class="process-cols">
+          <li class="process-col">
+            <span class="process-col__num mono">01</span>
+            <h3 class="process-col__title">Позвоните и запишитесь</h3>
+            <p class="process-col__text">Согласуем удобное для вас время визита.</p>
           </li>
 
-          <li class="process-step" data-reveal style="--reveal-delay: 80ms">
-            <span class="process-step__num mono">02</span>
-            <h3 class="process-step__title">Привезите снятые детали</h3>
-            <p class="process-step__text">Ждём вас с уже снятыми дисками или барабанами по адресу: пр. Кирова, 58г, бокс № 157.</p>
+          <li class="process-col">
+            <span class="process-col__num mono">02</span>
+            <h3 class="process-col__title">Привезите снятые детали</h3>
+            <p class="process-col__text">Ждём вас с уже снятыми дисками или барабанами по адресу: пр. Кирова, 58г, бокс № 157.</p>
           </li>
 
-          <li class="process-step" data-reveal style="--reveal-delay: 160ms">
-            <span class="process-step__num mono">03</span>
-            <h3 class="process-step__title">Протачиваем на станке</h3>
-            <p class="process-step__text">Обрабатываем рабочую поверхность до чистого металла. Можно подождать на месте.</p>
+          <li class="process-col">
+            <span class="process-col__num mono">03</span>
+            <h3 class="process-col__title">Протачиваем на станке</h3>
+            <p class="process-col__text">Выравниваем рабочую поверхность до чистого металла. Можно подождать на месте.</p>
           </li>
 
-          <li class="process-step" data-reveal style="--reveal-delay: 240ms">
-            <span class="process-step__num mono">04</span>
-            <h3 class="process-step__title">Забираете ровные диски</h3>
-            <p class="process-step__text">Детали готовы к установке обратно на автомобиль.</p>
+          <li class="process-col">
+            <span class="process-col__num mono">04</span>
+            <h3 class="process-col__title">Забираете ровные диски</h3>
+            <p class="process-col__text">Детали готовы к установке обратно на автомобиль.</p>
           </li>
         </ol>
       </div>
     </section>
 
-    <section class="section section--surface" id="gallery">
-      <div class="container">
-        <div class="section__head" data-reveal>
-          <span class="section__eyebrow">Портфолио мастерской</span>
+    <section class="section" id="gallery">
+      <div class="wrap">
+        <div class="section__head-row">
           <h2 class="section__title">Примеры работ</h2>
-        </div>
-
-        <div class="bento-grid" id="workGallery">
-          <button class="bento-item bento-item--wide" type="button" data-index="0" data-full="img/gallery-01.jpg" data-caption="До и после проточки: восстановленный и заржавевший тормозной диск" data-reveal>
-            <img src="img/thumbs/gallery-01.jpg" alt="До и после проточки: восстановленный и заржавевший тормозной диск" loading="lazy">
-            <span class="bento-item__overlay"><span class="bento-item__caption">До и после проточки</span></span>
-          </button>
-
-          <button class="bento-item bento-item--tall" type="button" data-index="1" data-full="img/gallery-02.jpg" data-caption="Перфорированные тормозные диски: до и после обработки" data-reveal>
-            <img src="img/thumbs/gallery-02.jpg" alt="Перфорированные тормозные диски: до и после обработки" loading="lazy">
-            <span class="bento-item__overlay"><span class="bento-item__caption">Перфорированные диски</span></span>
-          </button>
-
-          <button class="bento-item" type="button" data-index="2" data-full="img/gallery-03.jpg" data-caption="Сравнение дисков до и после проточки" data-reveal>
-            <img src="img/thumbs/gallery-03.jpg" alt="Сравнение дисков до и после проточки" loading="lazy">
-            <span class="bento-item__overlay"><span class="bento-item__caption">Сравнение пары</span></span>
-          </button>
-
-          <button class="bento-item" type="button" data-index="3" data-full="img/gallery-04.jpg" data-caption="Восстановление рабочей поверхности тормозного диска" data-reveal>
-            <img src="img/thumbs/gallery-04.jpg" alt="Восстановление рабочей поверхности тормозного диска" loading="lazy">
-            <span class="bento-item__overlay"><span class="bento-item__caption">Чистая рабочая поверхность</span></span>
-          </button>
-
-          <button class="bento-item bento-item--tall" type="button" data-index="4" data-full="img/gallery-07.jpg" data-caption="Обработка тормозного диска на станке" data-reveal>
-            <img src="img/thumbs/gallery-07.jpg" alt="Обработка тормозного диска на станке" loading="lazy">
-            <span class="bento-item__overlay"><span class="bento-item__caption">Проточка на станке</span></span>
-          </button>
-
-          <button class="bento-item" type="button" data-index="5" data-full="img/gallery-05.jpg" data-caption="Проточенный и изношенный диск рядом" data-reveal>
-            <img src="img/thumbs/gallery-05.jpg" alt="Проточенный и изношенный диск рядом" loading="lazy">
-            <span class="bento-item__overlay"><span class="bento-item__caption">Контраст до и после</span></span>
-          </button>
-
-          <button class="bento-item" type="button" data-index="6" data-full="img/gallery-06.jpg" data-caption="Устранение глубоких борозд и следов коррозии" data-reveal>
-            <img src="img/thumbs/gallery-06.jpg" alt="Устранение глубоких борозд и следов коррозии" loading="lazy">
-            <span class="bento-item__overlay"><span class="bento-item__caption">Устранение борозд</span></span>
-          </button>
-
-          <button class="bento-item" type="button" data-index="7" data-full="img/gallery-09.jpg" data-caption="Готовый задний тормозной диск Volkswagen Tiguan 2" data-reveal>
-            <img src="img/thumbs/gallery-09.jpg" alt="Готовый задний тормозной диск Volkswagen Tiguan 2" loading="lazy">
-            <span class="bento-item__overlay"><span class="bento-item__caption">Volkswagen Tiguan 2</span></span>
-          </button>
-
-          <button class="bento-item bento-item--tall" type="button" data-index="8" data-full="img/gallery-08.jpg" data-caption="Финишная проточка на токарном станке" data-reveal>
-            <img src="img/thumbs/gallery-08.jpg" alt="Финишная проточка на токарном станке" loading="lazy">
-            <span class="bento-item__overlay"><span class="bento-item__caption">Финишный проход</span></span>
-          </button>
-
-          <button class="bento-item bento-item--wide" type="button" data-index="9" data-full="img/gallery-10.jpg" data-caption="Готовая пара проточенных тормозных дисков" data-reveal>
-            <img src="img/thumbs/gallery-10.jpg" alt="Готовая пара проточенных тормозных дисков" loading="lazy">
-            <span class="bento-item__overlay"><span class="bento-item__caption">Готовая пара дисков</span></span>
-          </button>
-
-          <button class="bento-item" type="button" data-index="10" data-full="img/gallery-11.jpg" data-caption="Комплект тормозных дисков после проточки" data-reveal>
-            <img src="img/thumbs/gallery-11.jpg" alt="Комплект тормозных дисков после проточки" loading="lazy">
-            <span class="bento-item__overlay"><span class="bento-item__caption">Комплект после обработки</span></span>
-          </button>
-        </div>
-
-        <div class="gallery__video-cta" data-reveal>
           <a
-            class="btn btn--glass btn--lg"
+            class="link-arrow"
             href="https://rutube.ru/shorts/d5797eb3471ecfd174927b0b1e8b54b8/"
             target="_blank"
             rel="noopener noreferrer"
           >
+            <span>Смотреть видео на RUTUBE</span>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polygon points="6 3 20 12 6 21 6 3"/>
+              <path d="M7 17 17 7"/>
+              <path d="M7 7h10v10"/>
             </svg>
-            <span>Смотреть видео работы на RUTUBE</span>
           </a>
         </div>
-      </div>
-    </section>
 
-    <section class="section section--base" id="directions">
-      <div class="container">
-        <div class="section__head" data-reveal>
-          <span class="section__eyebrow">Как нас найти</span>
-          <h2 class="section__title">Схема проезда</h2>
-        </div>
+        <div class="bento-grid" id="workGallery">
+          <button class="bento-item bento-item--wide" type="button" data-index="0" data-full="img/gallery-01.jpg" aria-label="Открыть фото примера работы 1">
+            <img src="img/thumbs/gallery-01.jpg" alt="До и после проточки: восстановленный и заржавевший тормозной диск" loading="lazy">
+          </button>
 
-        <div class="directions-grid">
-          <div class="directions-card" data-reveal data-spotlight>
-            <h3 class="directions-card__title">Коломна, проспект Кирова, 58г</h3>
-            <p class="directions-card__text">
-              Не доезжая до дома 58г, на развилке поверните налево — <strong>бокс № 157</strong>. Работаем по предварительной записи.
-            </p>
-            <div class="directions-card__actions">
-              <a
-                class="btn btn--primary"
-                href="https://yandex.ru/maps/?text=%D0%9A%D0%BE%D0%BB%D0%BE%D0%BC%D0%BD%D0%B0%2C%20%D0%BF%D1%80%D0%BE%D1%81%D0%BF%D0%B5%D0%BA%D1%82%20%D0%9A%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%2C%2058%D0%B3"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polygon points="3 11 22 2 13 21 11 13 3 11"/>
-                </svg>
-                <span>Маршрут в Яндекс Картах</span>
-              </a>
-              <a
-                class="btn btn--glass"
-                href="https://2gis.ru/kolomna/search/%D0%BF%D1%80%D0%BE%D1%81%D0%BF%D0%B5%D0%BA%D1%82%20%D0%9A%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%2C%2058%D0%B3"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
-                  <circle cx="12" cy="10" r="3"/>
-                </svg>
-                <span>Открыть в 2ГИС</span>
-              </a>
-            </div>
-          </div>
+          <button class="bento-item bento-item--tall" type="button" data-index="1" data-full="img/gallery-02.jpg" aria-label="Открыть фото примера работы 2">
+            <img src="img/thumbs/gallery-02.jpg" alt="Перфорированные тормозные диски: до и после обработки" loading="lazy">
+          </button>
 
-          <button class="directions-map" id="directionsMapBtn" type="button" aria-label="Увеличить схему проезда" data-reveal>
-            <img src="img/directions-map.jpg" alt="Схема проезда к боксу № 157 на проспекте Кирова, 58г в Коломне" loading="lazy">
-            <span class="directions-map__badge">На развилке налево — бокс № 157</span>
-            <span class="directions-map__hint" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="11" cy="11" r="8"/>
-                <path d="m21 21-4.3-4.3"/>
-                <path d="M11 8v6"/>
-                <path d="M8 11h6"/>
-              </svg>
-              <span>Увеличить</span>
-            </span>
+          <button class="bento-item" type="button" data-index="2" data-full="img/gallery-03.jpg" aria-label="Открыть фото примера работы 3">
+            <img src="img/thumbs/gallery-03.jpg" alt="Сравнение дисков до и после проточки" loading="lazy">
+          </button>
+
+          <button class="bento-item" type="button" data-index="3" data-full="img/gallery-04.jpg" aria-label="Открыть фото примера работы 4">
+            <img src="img/thumbs/gallery-04.jpg" alt="Восстановление рабочей поверхности тормозного диска" loading="lazy">
+          </button>
+
+          <button class="bento-item bento-item--tall" type="button" data-index="4" data-full="img/gallery-07.jpg" aria-label="Открыть фото примера работы 5">
+            <img src="img/thumbs/gallery-07.jpg" alt="Обработка тормозного диска на станке" loading="lazy">
+          </button>
+
+          <button class="bento-item" type="button" data-index="5" data-full="img/gallery-05.jpg" aria-label="Открыть фото примера работы 6">
+            <img src="img/thumbs/gallery-05.jpg" alt="Проточенный и изношенный диск рядом" loading="lazy">
+          </button>
+
+          <button class="bento-item" type="button" data-index="6" data-full="img/gallery-06.jpg" aria-label="Открыть фото примера работы 7">
+            <img src="img/thumbs/gallery-06.jpg" alt="Устранение глубоких борозд и следов коррозии" loading="lazy">
+          </button>
+
+          <button class="bento-item" type="button" data-index="7" data-full="img/gallery-09.jpg" aria-label="Открыть фото примера работы 8">
+            <img src="img/thumbs/gallery-09.jpg" alt="Готовый задний тормозной диск Volkswagen Tiguan 2" loading="lazy">
+          </button>
+
+          <button class="bento-item bento-item--tall" type="button" data-index="8" data-full="img/gallery-08.jpg" aria-label="Открыть фото примера работы 9">
+            <img src="img/thumbs/gallery-08.jpg" alt="Финишная проточка на токарном станке" loading="lazy">
+          </button>
+
+          <button class="bento-item bento-item--wide" type="button" data-index="9" data-full="img/gallery-10.jpg" aria-label="Открыть фото примера работы 10">
+            <img src="img/thumbs/gallery-10.jpg" alt="Готовая пара проточенных тормозных дисков" loading="lazy">
+          </button>
+
+          <button class="bento-item" type="button" data-index="10" data-full="img/gallery-11.jpg" aria-label="Открыть фото примера работы 11">
+            <img src="img/thumbs/gallery-11.jpg" alt="Комплект тормозных дисков после проточки" loading="lazy">
           </button>
         </div>
       </div>
     </section>
 
-    <section class="section section--surface" id="contacts">
-      <div class="container">
-        <div class="section__head" data-reveal>
-          <span class="section__eyebrow">Запись и вопросы</span>
-          <h2 class="section__title">Контакты</h2>
-        </div>
-
-        <div class="contacts-grid">
-          <div class="contact-card" data-reveal data-spotlight style="--reveal-delay: 0ms">
-            <div class="contact-card__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
-                <circle cx="12" cy="10" r="3"/>
-              </svg>
-            </div>
-            <h3 class="contact-card__title">Адрес и режим</h3>
-            <p class="contact-card__value">
-              г. Коломна, проспект Кирова, 58г (на развилке влево, бокс № 157). Работаем по записи.
+    <section class="section band--tinted" id="directions">
+      <div class="wrap">
+        <div class="visit-layout">
+          <div class="visit-layout__info">
+            <h2 class="section__title">Как добраться</h2>
+            <p class="visit-layout__addr">
+              г. Коломна, проспект Кирова, 58г. Не доезжая до дома 58г, на развилке поверните налево — <strong>бокс № 157</strong>.
             </p>
+            <p class="visit-layout__note">Работаем по предварительной записи.</p>
+
+            <div class="visit-layout__phones">
+              <a class="visit-phone mono" href="tel:+79916617136">+7 (991) 661-71-36</a>
+              <a class="visit-phone mono" href="tel:+79197287879">+7 (919) 728-78-79</a>
+            </div>
+
+            <div class="visit-layout__actions">
+              <a
+                class="btn btn--outline"
+                href="https://yandex.ru/maps/?text=%D0%9A%D0%BE%D0%BB%D0%BE%D0%BC%D0%BD%D0%B0%2C%20%D0%BF%D1%80%D0%BE%D1%81%D0%BF%D0%B5%D0%BA%D1%82%20%D0%9A%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%2C%2058%D0%B3"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Маршрут в Яндекс Картах
+              </a>
+              <a
+                class="btn btn--outline"
+                href="https://2gis.ru/kolomna/search/%D0%BF%D1%80%D0%BE%D1%81%D0%BF%D0%B5%D0%BA%D1%82%20%D0%9A%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%2C%2058%D0%B3"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Открыть в 2ГИС
+              </a>
+            </div>
           </div>
 
-          <a class="contact-card contact-card--link" href="tel:+79916617136" data-reveal data-spotlight style="--reveal-delay: 90ms">
-            <div class="contact-card__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-              </svg>
-            </div>
-            <h3 class="contact-card__title">Телефон 1</h3>
-            <p class="contact-card__phone mono">+7 (991) 661-71-36</p>
-            <span class="contact-card__hint">Нажмите, чтобы позвонить</span>
-          </a>
-
-          <a class="contact-card contact-card--link" href="tel:+79197287879" data-reveal data-spotlight style="--reveal-delay: 180ms">
-            <div class="contact-card__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-              </svg>
-            </div>
-            <h3 class="contact-card__title">Телефон 2</h3>
-            <p class="contact-card__phone mono">+7 (919) 728-78-79</p>
-            <span class="contact-card__hint">Нажмите, чтобы позвонить</span>
-          </a>
+          <button class="visit-map" id="directionsMapBtn" type="button" aria-label="Открыть схему проезда крупнее">
+            <img src="img/directions-map.jpg" alt="Схема проезда к боксу № 157 на проспекте Кирова, 58г в Коломне" width="1030" height="722" loading="lazy">
+          </button>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="container">
-      <div class="footer__top-grid">
-        <div class="footer__brand">
-          <a class="logo" href="#hero">
-            <span class="logo__mark">
-              <img src="img/icon-logo.png" alt="Точка Проточки" width="38" height="38">
-            </span>
-            <span class="logo__text">
-              <span class="logo__name">Точка Проточки</span>
-              <span class="logo__city">г. Коломна</span>
-            </span>
-          </a>
-          <p class="footer__desc">
-            Проточка уже снятых тормозных дисков и барабанов легковых автомобилей. Работаем по записи.
-          </p>
+  <footer class="footer" id="contact">
+    <div class="wrap">
+      <div class="footer__close">
+        <div>
+          <h2 class="footer__title">Записаться на проточку</h2>
+          <p class="footer__subtitle">Позвоните, чтобы договориться о времени визита. Протачиваем уже снятые диски и барабаны.</p>
         </div>
-
-        <div class="footer__col">
-          <h4 class="footer__heading">Навигация</h4>
-          <nav class="footer__nav" aria-label="Навигация в подвале">
-            <a href="#symptoms">Когда нужна</a>
-            <a href="#before-after">До / после</a>
-            <a href="#prices">Цены</a>
-            <a href="#process">Как работаем</a>
-            <a href="#gallery">Примеры работ</a>
-            <a href="#directions">Схема проезда</a>
-          </nav>
-        </div>
-
-        <div class="footer__col">
-          <h4 class="footer__heading">Связаться</h4>
-          <div class="footer__contacts">
+        <div class="footer__close-actions">
+          <div class="footer__phones">
             <a class="footer__phone mono" href="tel:+79916617136">+7 (991) 661-71-36</a>
             <a class="footer__phone mono" href="tel:+79197287879">+7 (919) 728-78-79</a>
-            <p class="footer__addr">г. Коломна, проспект Кирова, 58г, бокс № 157</p>
-            <p class="footer__addr">Работаем по записи</p>
           </div>
+          <a class="btn btn--primary btn--lg" href="tel:+79916617136">Записаться по телефону</a>
         </div>
       </div>
 
       <div class="footer__bottom">
-        <p class="footer__copy">© 2026 Точка Проточки · Коломна</p>
-        <a class="footer__up" href="#hero">
-          <span>Наверх</span>
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="m18 15-6-6-6 6"/>
-          </svg>
-        </a>
+        <div class="footer__brand">
+          <a class="brand brand--light" href="#hero">
+            <img class="brand__mark" src="img/icon-logo.png" alt="" width="34" height="34">
+            <span class="brand__text">
+              <span class="brand__name">Точка Проточки</span>
+              <span class="brand__place">г. Коломна, проспект Кирова, 58г, бокс № 157</span>
+            </span>
+          </a>
+        </div>
+
+        <nav class="footer__nav" aria-label="Навигация в подвале">
+          <a href="#symptoms">Когда нужна</a>
+          <a href="#before-after">До и после</a>
+          <a href="#prices">Цены</a>
+          <a href="#process">Как работаем</a>
+          <a href="#gallery">Примеры</a>
+          <a href="#directions">Проезд</a>
+        </nav>
+
+        <div class="footer__meta">
+          <span class="footer__copy">© 2026 Точка Проточки</span>
+          <a class="footer__up" href="#hero">Наверх ↑</a>
+        </div>
       </div>
     </div>
   </footer>
 
   <div class="mobile-bar" id="mobileBar" aria-label="Быстрые действия">
-    <a class="btn btn--primary mobile-bar__call" href="tel:+79916617136">
-      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-      </svg>
-      <span>Позвонить и записаться</span>
-    </a>
+    <a class="btn btn--primary mobile-bar__call" href="tel:+79916617136">Записаться по телефону</a>
     <a
-      class="btn btn--glass mobile-bar__route"
+      class="btn btn--outline mobile-bar__route"
       href="https://yandex.ru/maps/?text=%D0%9A%D0%BE%D0%BB%D0%BE%D0%BC%D0%BD%D0%B0%2C%20%D0%BF%D1%80%D0%BE%D1%81%D0%BF%D0%B5%D0%BA%D1%82%20%D0%9A%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%2C%2058%D0%B3"
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Построить маршрут в Яндекс Картах"
     >
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <polygon points="3 11 22 2 13 21 11 13 3 11"/>
       </svg>
     </a>
   </div>
 
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр изображения" hidden>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр изображения" aria-hidden="true">
     <div class="lightbox__backdrop" id="lightboxBackdrop"></div>
     <button class="lightbox__close" id="lightboxClose" type="button" aria-label="Закрыть просмотр">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -702,7 +535,6 @@
 
     <figure class="lightbox__figure">
       <img class="lightbox__img" id="lightboxImg" src="" alt="">
-      <figcaption class="lightbox__caption" id="lightboxCaption"></figcaption>
     </figure>
 
     <button class="lightbox__arrow lightbox__arrow--next" id="lightboxNext" type="button" aria-label="Следующее фото">

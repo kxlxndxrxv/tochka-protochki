@@ -1,55 +1,118 @@
 document.addEventListener('DOMContentLoaded', () => {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Hero looping background video
-  const heroVideo = document.getElementById('heroVideo');
-  const heroVideoToggle = document.getElementById('heroVideoToggle');
+  // Reusable video player controller (Hero & Process sections)
+  const setupVideoPlayer = ({ videoEl, toggleEl, autoObservePlay = true }) => {
+    if (!videoEl) return null;
 
-  if (heroVideo) {
     let manualPaused = prefersReducedMotion;
-    const pauseIcon = heroVideoToggle?.querySelector('.icon-pause');
-    const playIcon = heroVideoToggle?.querySelector('.icon-play');
+    let isInView = false;
+    const pauseIcon = toggleEl?.querySelector('.icon-pause');
+    const playIcon = toggleEl?.querySelector('.icon-play');
 
-    const syncVideoToggleUI = (isPaused) => {
-      if (!heroVideoToggle) return;
-      heroVideoToggle.setAttribute('aria-pressed', String(isPaused));
-      heroVideoToggle.setAttribute('aria-label', isPaused ? 'Воспроизвести видео' : 'Пауза видео');
+    const syncToggleUI = (isPaused) => {
+      if (!toggleEl) return;
+      toggleEl.setAttribute('aria-pressed', String(isPaused));
+      toggleEl.setAttribute('aria-label', isPaused ? 'Воспроизвести видео' : 'Пауза видео');
       pauseIcon?.toggleAttribute('hidden', isPaused);
       playIcon?.toggleAttribute('hidden', !isPaused);
     };
 
+    const setManualPaused = (paused) => {
+      manualPaused = paused;
+      if (paused) {
+        videoEl.pause();
+        syncToggleUI(true);
+      } else {
+        videoEl.play().catch(() => {});
+        syncToggleUI(false);
+      }
+    };
+
     if (prefersReducedMotion) {
-      heroVideo.pause();
-      syncVideoToggleUI(true);
+      videoEl.pause();
+      syncToggleUI(true);
     }
 
-    heroVideoToggle?.addEventListener('click', () => {
-      if (heroVideo.paused) {
-        manualPaused = false;
-        heroVideo.play().catch(() => {});
-        syncVideoToggleUI(false);
-      } else {
-        manualPaused = true;
-        heroVideo.pause();
-        syncVideoToggleUI(true);
-      }
+    toggleEl?.addEventListener('click', () => {
+      setManualPaused(!videoEl.paused);
     });
 
     if ('IntersectionObserver' in window) {
       const videoObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
+            isInView = entry.isIntersecting;
             if (!entry.isIntersecting) {
-              heroVideo.pause();
-            } else if (!manualPaused) {
-              heroVideo.play().catch(() => {});
+              videoEl.pause();
+            } else if (!manualPaused && autoObservePlay) {
+              videoEl.play().catch(() => {});
+              syncToggleUI(false);
             }
           });
         },
-        { threshold: 0.1 }
+        { threshold: 0.15 }
       );
-      videoObserver.observe(heroVideo);
+      videoObserver.observe(videoEl);
     }
+
+    return {
+      isInView: () => isInView,
+      playFromInteraction: () => {
+        if (prefersReducedMotion) {
+          videoEl.pause();
+          manualPaused = true;
+          syncToggleUI(true);
+          return;
+        }
+        setManualPaused(false);
+      },
+    };
+  };
+
+  setupVideoPlayer({
+    videoEl: document.getElementById('heroVideo'),
+    toggleEl: document.getElementById('heroVideoToggle'),
+  });
+
+  // Process machine video player with angle switcher
+  const processVideo = document.getElementById('processVideo');
+  const processVideoController = setupVideoPlayer({
+    videoEl: processVideo,
+    toggleEl: document.getElementById('processVideoToggle'),
+  });
+  const processVideoTabs = Array.from(document.querySelectorAll('.process-video-tab'));
+
+  if (processVideo && processVideoTabs.length) {
+    const processSource = processVideo.querySelector('source');
+
+    processVideoTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const nextSrc = tab.dataset.videoSrc;
+        const nextPoster = tab.dataset.videoPoster;
+        const nextCrop = tab.dataset.videoCrop;
+        const nextLabel = tab.dataset.videoLabel;
+        if (!nextSrc) return;
+
+        processVideoTabs.forEach((btn) => {
+          const isCurrent = btn === tab;
+          btn.classList.toggle('is-active', isCurrent);
+          btn.setAttribute('aria-selected', String(isCurrent));
+        });
+
+        if (nextPoster) processVideo.setAttribute('poster', nextPoster);
+        if (nextLabel) processVideo.setAttribute('aria-label', nextLabel);
+        processVideo.classList.toggle('is-crop-top', nextCrop === 'top');
+
+        const currentSrc = processSource?.getAttribute('src');
+        if (processSource && currentSrc !== nextSrc) {
+          processSource.setAttribute('src', nextSrc);
+          processVideo.load();
+        }
+
+        processVideoController?.playFromInteraction();
+      });
+    });
   }
 
   // Mobile menu
@@ -123,7 +186,29 @@ document.addEventListener('DOMContentLoaded', () => {
       altBefore: 'Комплект 2: тормозной диск с коррозией до проточки',
       altAfter: 'Комплект 2: тормозной диск после проточки',
     },
+    '3': {
+      before: 'img/compare-3-before.jpg',
+      after: 'img/compare-3-after.jpg',
+      altBefore: 'Комплект 3: вентилируемый диск до проточки',
+      altAfter: 'Комплект 3: вентилируемый диск после проточки',
+    },
   };
+
+  const beforeAfterSection = document.getElementById('before-after');
+  if (beforeAfterSection && 'IntersectionObserver' in window) {
+    const preloadObserver = new IntersectionObserver(
+      (entries, obs) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        obs.disconnect();
+        Object.values(comparePairs).forEach((pair) => {
+          new Image().src = pair.before;
+          new Image().src = pair.after;
+        });
+      },
+      { rootMargin: '300px 0px' }
+    );
+    preloadObserver.observe(beforeAfterSection);
+  }
 
   if (compareStage && compareBeforeWrap && compareDivider && compareRange) {
     let currentPct = 50;

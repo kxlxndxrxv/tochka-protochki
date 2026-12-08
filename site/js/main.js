@@ -346,69 +346,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Dual-Mode Gallery (Horizontal Apple Rail | Gapless Bento Grid) + Smooth Lightbox
-  const workGallery = document.getElementById('workGallery');
+  // Bento Gallery & Smooth Lightbox
   const bentoItems = Array.from(document.querySelectorAll('#workGallery .bento-item'));
-  const galleryModeTabs = Array.from(document.querySelectorAll('.gallery-mode-tab'));
-  const galleryRailBar = document.getElementById('galleryRailBar');
-  const galleryRailCount = document.getElementById('galleryRailCount');
-  const galleryPrev = document.getElementById('galleryPrev');
-  const galleryNext = document.getElementById('galleryNext');
-
-  const updateRailControls = () => {
-    if (!workGallery || !workGallery.classList.contains('gallery--rail')) return;
-    const maxScroll = Math.max(0, workGallery.scrollWidth - workGallery.clientWidth);
-    const left = workGallery.scrollLeft;
-
-    if (galleryPrev) galleryPrev.disabled = left <= 4;
-    if (galleryNext) galleryNext.disabled = left >= maxScroll - 4;
-
-    if (galleryRailCount && bentoItems.length) {
-      const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, left / maxScroll)) : 0;
-      const current = Math.min(
-        bentoItems.length,
-        Math.max(1, Math.round(ratio * (bentoItems.length - 1)) + 1)
-      );
-      galleryRailCount.textContent = `${String(current).padStart(2, '0')} / ${String(bentoItems.length).padStart(2, '0')}`;
-    }
-  };
-
-  if (workGallery) {
-    updateRailControls();
-    workGallery.addEventListener('scroll', updateRailControls, { passive: true });
-    window.addEventListener('resize', updateRailControls, { passive: true });
-
-    galleryPrev?.addEventListener('click', () => {
-      const step = Math.max(260, Math.round(workGallery.clientWidth * 0.72));
-      workGallery.scrollBy({ left: -step, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
-    });
-
-    galleryNext?.addEventListener('click', () => {
-      const step = Math.max(260, Math.round(workGallery.clientWidth * 0.72));
-      workGallery.scrollBy({ left: step, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
-    });
-
-    galleryModeTabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        const mode = tab.dataset.galleryMode;
-        if (mode !== 'rail' && mode !== 'bento') return;
-
-        galleryModeTabs.forEach((btn) => {
-          const isCurrent = btn === tab;
-          btn.classList.toggle('is-active', isCurrent);
-          btn.setAttribute('aria-selected', String(isCurrent));
-        });
-
-        workGallery.classList.toggle('gallery--rail', mode === 'rail');
-        workGallery.classList.toggle('gallery--bento', mode === 'bento');
-        if (galleryRailBar) galleryRailBar.hidden = mode !== 'rail';
-
-        if (mode === 'rail') {
-          window.requestAnimationFrame(updateRailControls);
-        }
-      });
-    });
-  }
 
   const slides = bentoItems.map((item) => ({
     src: item.dataset.full || item.querySelector('img')?.src || '',

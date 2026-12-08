@@ -1057,7 +1057,7 @@ button {
   color: var(--ink-secondary);
 }
 
-/* Section 6: Dual-Mode Gallery (Rail | Bento Grid) */
+/* Section 6: 14-Photo = 20-Cell Gapless Bento Grid */
 .gallery-head {
   display: flex;
   align-items: center;
@@ -1069,43 +1069,6 @@ button {
 
 .gallery-head .section__title {
   margin-bottom: 0;
-}
-
-.gallery-head__controls {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px 20px;
-}
-
-.gallery-mode-tabs {
-  display: inline-flex;
-  padding: 4px;
-  border-radius: var(--radius-pill);
-  background-color: var(--bg);
-  border: 1px solid var(--rule);
-  gap: 4px;
-}
-
-.gallery-mode-tab {
-  min-height: 44px;
-  padding: 10px 18px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink-secondary);
-  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 100ms var(--ease-out);
-}
-
-.gallery-mode-tab:active {
-  transform: scale(0.97);
-}
-
-.gallery-mode-tab.is-active {
-  background-color: var(--ink);
-  color: #FFFFFF;
 }
 
 .bento-item {
@@ -1129,31 +1092,6 @@ button {
   transition: transform 320ms var(--ease-apple);
 }
 
-/* Mode 1: Apple Horizontal Scroll-Snap Rail */
-.gallery--rail {
-  display: flex;
-  gap: 18px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  padding-bottom: 6px;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-
-.gallery--rail::-webkit-scrollbar {
-  display: none;
-}
-
-.gallery--rail .bento-item {
-  flex: 0 0 clamp(250px, 28vw, 350px);
-  aspect-ratio: 4 / 5;
-  scroll-snap-align: start;
-  grid-column: auto;
-  grid-row: auto;
-}
-
-/* Mode 2: 14-Photo = 20-Cell Gapless Bento Grid */
 .gallery--bento {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1168,53 +1106,6 @@ button {
 
 .gallery--bento .bento-item--tall {
   grid-row: span 2;
-}
-
-.gallery-rail-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-top: 22px;
-}
-
-.gallery-rail-bar[hidden] {
-  display: none;
-}
-
-.gallery-rail-count {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink-muted);
-}
-
-.gallery-rail-arrows {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.rail-btn {
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border-radius: 50%;
-  border: 1px solid var(--rule);
-  background-color: var(--bg-elevated);
-  color: var(--ink);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), opacity 160ms var(--ease-out), transform 100ms var(--ease-out);
-}
-
-.rail-btn:active:not(:disabled) {
-  transform: scale(0.95);
-}
-
-.rail-btn:disabled {
-  opacity: 0.35;
-  cursor: default;
 }
 
 /* Section 7: Directions 2-Tile Layout */
@@ -1514,15 +1405,9 @@ button {
     background-color: rgba(255, 255, 255, 0.06);
   }
 
-  .process-video-tab:not(.is-active):hover,
-  .gallery-mode-tab:not(.is-active):hover {
+  .process-video-tab:not(.is-active):hover {
     color: var(--ink);
     background-color: rgba(17, 19, 22, 0.06);
-  }
-
-  .rail-btn:hover:not(:disabled) {
-    border-color: var(--ink);
-    background-color: var(--bg-tinted);
   }
 
   .video-toggle:hover,
@@ -1785,10 +1670,6 @@ button {
     gap: 18px;
   }
 
-  .gallery--rail .bento-item {
-    flex: 0 0 78%;
-  }
-
   .gallery--bento {
     grid-template-columns: 1fr 1fr;
     grid-auto-rows: 150px;
@@ -1854,8 +1735,7 @@ button {
     font-size: 12px;
   }
 
-  .process-video-tab,
-  .gallery-mode-tab {
+  .process-video-tab {
     padding: 10px 12px;
     font-size: 13px;
   }

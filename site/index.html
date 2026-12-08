@@ -469,43 +469,20 @@
         <div class="gallery-head">
           <h2 class="section__title">Примеры работ.</h2>
 
-          <div class="gallery-head__controls">
-            <div class="gallery-mode-tabs" role="tablist" aria-label="Режим отображения галереи">
-              <button
-                class="gallery-mode-tab is-active"
-                type="button"
-                role="tab"
-                aria-selected="true"
-                data-gallery-mode="rail"
-              >
-                Лента
-              </button>
-              <button
-                class="gallery-mode-tab"
-                type="button"
-                role="tab"
-                aria-selected="false"
-                data-gallery-mode="bento"
-              >
-                Сетка
-              </button>
-            </div>
-
-            <a
-              class="link-chevron"
-              href="https://rutube.ru/shorts/d5797eb3471ecfd174927b0b1e8b54b8/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span>Видео на RUTUBE</span>
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="m9 18 6-6-6-6"/>
-              </svg>
-            </a>
-          </div>
+          <a
+            class="link-chevron"
+            href="https://rutube.ru/shorts/d5797eb3471ecfd174927b0b1e8b54b8/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>Видео на RUTUBE</span>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m9 18 6-6-6-6"/>
+            </svg>
+          </a>
         </div>
 
-        <div class="gallery gallery--rail" id="workGallery">
+        <div class="gallery gallery--bento" id="workGallery">
           <button class="bento-item bento-item--wide" type="button" data-index="0" data-full="img/gallery-12.jpg" aria-label="Открыть фото примера работы 1">
             <img src="img/thumbs/gallery-12.jpg" alt="Пара свежепроточенных перфорированных тормозных дисков" width="640" height="480" loading="lazy" decoding="async">
           </button>
@@ -561,22 +538,6 @@
           <button class="bento-item" type="button" data-index="13" data-full="img/gallery-11.jpg" aria-label="Открыть фото примера работы 14">
             <img src="img/thumbs/gallery-11.jpg" alt="Комплект тормозных дисков после проточки" width="460" height="345" loading="lazy" decoding="async">
           </button>
-        </div>
-
-        <div class="gallery-rail-bar" id="galleryRailBar">
-          <span class="gallery-rail-count mono" id="galleryRailCount">01 / 14</span>
-          <div class="gallery-rail-arrows">
-            <button class="rail-btn" id="galleryPrev" type="button" aria-label="Предыдущие фото" disabled>
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="m15 18-6-6 6-6"/>
-              </svg>
-            </button>
-            <button class="rail-btn" id="galleryNext" type="button" aria-label="Следующие фото">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="m9 18 6-6-6-6"/>
-              </svg>
-            </button>
-          </div>
         </div>
       </div>
     </section>

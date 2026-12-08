@@ -1,6 +1,14 @@
 document.addEventListener('DOMContentLoaded', () => {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Translucent navigation bar scrolled border state
+  const navBar = document.getElementById('top');
+  const syncNavScroll = () => {
+    navBar?.classList.toggle('is-scrolled', window.scrollY > 8);
+  };
+  syncNavScroll();
+  window.addEventListener('scroll', syncNavScroll, { passive: true });
+
   // Reusable video player controller (Hero & Process sections)
   const setupVideoPlayer = ({ videoEl, toggleEl, autoObservePlay = true }) => {
     if (!videoEl) return null;
@@ -137,7 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Hide mobile sticky bar while Hero (which already has main CTA), Visit block, or Footer is visible
+  // Hide mobile sticky bar while Hero, Directions, or Footer is visible
   const mobileBar = document.getElementById('mobileBar');
   const heroSection = document.getElementById('hero');
   const directionsSection = document.getElementById('directions');
@@ -164,13 +172,17 @@ document.addEventListener('DOMContentLoaded', () => {
     if (footerSection) barObserver.observe(footerSection);
   }
 
-  // Interactive Single-Disc Before / After Comparison (1:1 pointer tracking, direct DOM writes)
+  // Scroll-Driven "Before -> After" Story + Interruptible 1:1 Pointer Drag
+  const compareStory = document.getElementById('before-after');
   const compareStage = document.getElementById('compareStage');
   const compareBeforeWrap = document.getElementById('compareBeforeWrap');
   const compareDivider = document.getElementById('compareDivider');
   const compareRange = document.getElementById('compareRange');
   const compareBeforeImg = document.getElementById('compareBeforeImg');
   const compareAfterImg = document.getElementById('compareAfterImg');
+  const compareStoryFill = document.getElementById('compareStoryFill');
+  const phaseBeforeEl = document.querySelector('.compare-story__phase[data-phase="before"]');
+  const phaseAfterEl = document.querySelector('.compare-story__phase[data-phase="after"]');
   const compareTabs = Array.from(document.querySelectorAll('.compare-tab'));
 
   const comparePairs = {
@@ -194,8 +206,7 @@ document.addEventListener('DOMContentLoaded', () => {
     },
   };
 
-  const beforeAfterSection = document.getElementById('before-after');
-  if (beforeAfterSection && 'IntersectionObserver' in window) {
+  if (compareStory && 'IntersectionObserver' in window) {
     const preloadObserver = new IntersectionObserver(
       (entries, obs) => {
         if (!entries.some((e) => e.isIntersecting)) return;
@@ -205,15 +216,16 @@ document.addEventListener('DOMContentLoaded', () => {
           new Image().src = pair.after;
         });
       },
-      { rootMargin: '300px 0px' }
+      { rootMargin: '350px 0px' }
     );
-    preloadObserver.observe(beforeAfterSection);
+    preloadObserver.observe(compareStory);
   }
 
   if (compareStage && compareBeforeWrap && compareDivider && compareRange) {
     let currentPct = 50;
-    let hasInteracted = false;
+    let manualOverride = false;
     let activePointerId = null;
+    let rafPending = false;
 
     const applyComparePosition = (pct) => {
       currentPct = Math.min(100, Math.max(0, Number(pct)));
@@ -221,6 +233,13 @@ document.addEventListener('DOMContentLoaded', () => {
       const xPx = (width * currentPct) / 100;
       compareBeforeWrap.style.clipPath = `inset(0 ${100 - currentPct}% 0 0)`;
       compareDivider.style.transform = `translate3d(${xPx}px, 0, 0)`;
+
+      const revealProgress = (100 - currentPct) / 100;
+      if (compareStoryFill) {
+        compareStoryFill.style.transform = `scaleX(${revealProgress})`;
+      }
+      phaseBeforeEl?.classList.toggle('is-active', currentPct > 50);
+      phaseAfterEl?.classList.toggle('is-active', currentPct <= 50);
     };
 
     const updateFromClientX = (clientX) => {
@@ -232,14 +251,50 @@ document.addEventListener('DOMContentLoaded', () => {
       applyComparePosition(clamped);
     };
 
-    applyComparePosition(50);
-    window.addEventListener('resize', () => applyComparePosition(currentPct), { passive: true });
+    const syncScrollStory = () => {
+      rafPending = false;
+      if (prefersReducedMotion || !compareStory || activePointerId !== null) return;
+
+      const rect = compareStory.getBoundingClientRect();
+      const scrollable = rect.height - window.innerHeight;
+      if (scrollable <= 40) return;
+
+      const progress = Math.min(1, Math.max(0, -rect.top / scrollable));
+      if (progress <= 0.01 || progress >= 0.99) {
+        manualOverride = false;
+      }
+      if (manualOverride) return;
+
+      const pct = 86 - progress * 72;
+      compareRange.value = String(Math.round(pct));
+      applyComparePosition(pct);
+    };
+
+    const requestScrollStorySync = () => {
+      if (rafPending) return;
+      rafPending = true;
+      window.requestAnimationFrame(syncScrollStory);
+    };
+
+    applyComparePosition(prefersReducedMotion ? 50 : 86);
+    if (!prefersReducedMotion) {
+      syncScrollStory();
+      window.addEventListener('scroll', requestScrollStorySync, { passive: true });
+    }
+    window.addEventListener(
+      'resize',
+      () => {
+        applyComparePosition(currentPct);
+        requestScrollStorySync();
+      },
+      { passive: true }
+    );
 
     compareRange.addEventListener('pointerdown', (e) => {
       if (activePointerId !== null) return;
       activePointerId = e.pointerId;
-      hasInteracted = true;
-      compareStage.classList.remove('is-hinting');
+      manualOverride = true;
+      document.body.classList.add('is-dragging');
       compareRange.setPointerCapture?.(e.pointerId);
       updateFromClientX(e.clientX);
     });
@@ -252,49 +307,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const releasePointer = (e) => {
       if (e.pointerId !== activePointerId) return;
       activePointerId = null;
+      document.body.classList.remove('is-dragging');
       compareRange.releasePointerCapture?.(e.pointerId);
     };
 
     compareRange.addEventListener('pointerup', releasePointer);
     compareRange.addEventListener('pointercancel', releasePointer);
 
-    // Keyboard & accessibility input fallback
+    // Keyboard & accessibility fallback
     compareRange.addEventListener('input', (e) => {
       if (activePointerId !== null) return;
-      hasInteracted = true;
-      compareStage.classList.remove('is-hinting');
+      manualOverride = true;
       applyComparePosition(e.target.value);
     });
-
-    // Subtle nudge animation on first view
-    if (!prefersReducedMotion && 'IntersectionObserver' in window) {
-      const hintObserver = new IntersectionObserver(
-        (entries, obs) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting || hasInteracted) return;
-            obs.unobserve(entry.target);
-            compareStage.classList.add('is-hinting');
-            window.setTimeout(() => {
-              if (!hasInteracted) applyComparePosition(35);
-            }, 300);
-            window.setTimeout(() => {
-              if (!hasInteracted) applyComparePosition(62);
-            }, 880);
-            window.setTimeout(() => {
-              if (!hasInteracted) {
-                applyComparePosition(50);
-                compareRange.value = '50';
-              }
-            }, 1460);
-            window.setTimeout(() => {
-              compareStage.classList.remove('is-hinting');
-            }, 2020);
-          });
-        },
-        { threshold: 0.45 }
-      );
-      hintObserver.observe(compareStage);
-    }
 
     compareTabs.forEach((tab) => {
       tab.addEventListener('click', () => {
@@ -316,14 +341,75 @@ document.addEventListener('DOMContentLoaded', () => {
           compareAfterImg.alt = pair.altAfter;
         }
 
-        compareRange.value = '50';
-        applyComparePosition(50);
+        applyComparePosition(currentPct);
       });
     });
   }
 
-  // Bento Gallery & Smooth Lightbox
+  // Dual-Mode Gallery (Horizontal Apple Rail | Gapless Bento Grid) + Smooth Lightbox
+  const workGallery = document.getElementById('workGallery');
   const bentoItems = Array.from(document.querySelectorAll('#workGallery .bento-item'));
+  const galleryModeTabs = Array.from(document.querySelectorAll('.gallery-mode-tab'));
+  const galleryRailBar = document.getElementById('galleryRailBar');
+  const galleryRailCount = document.getElementById('galleryRailCount');
+  const galleryPrev = document.getElementById('galleryPrev');
+  const galleryNext = document.getElementById('galleryNext');
+
+  const updateRailControls = () => {
+    if (!workGallery || !workGallery.classList.contains('gallery--rail')) return;
+    const maxScroll = Math.max(0, workGallery.scrollWidth - workGallery.clientWidth);
+    const left = workGallery.scrollLeft;
+
+    if (galleryPrev) galleryPrev.disabled = left <= 4;
+    if (galleryNext) galleryNext.disabled = left >= maxScroll - 4;
+
+    if (galleryRailCount && bentoItems.length) {
+      const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, left / maxScroll)) : 0;
+      const current = Math.min(
+        bentoItems.length,
+        Math.max(1, Math.round(ratio * (bentoItems.length - 1)) + 1)
+      );
+      galleryRailCount.textContent = `${String(current).padStart(2, '0')} / ${String(bentoItems.length).padStart(2, '0')}`;
+    }
+  };
+
+  if (workGallery) {
+    updateRailControls();
+    workGallery.addEventListener('scroll', updateRailControls, { passive: true });
+    window.addEventListener('resize', updateRailControls, { passive: true });
+
+    galleryPrev?.addEventListener('click', () => {
+      const step = Math.max(260, Math.round(workGallery.clientWidth * 0.72));
+      workGallery.scrollBy({ left: -step, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    });
+
+    galleryNext?.addEventListener('click', () => {
+      const step = Math.max(260, Math.round(workGallery.clientWidth * 0.72));
+      workGallery.scrollBy({ left: step, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    });
+
+    galleryModeTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const mode = tab.dataset.galleryMode;
+        if (mode !== 'rail' && mode !== 'bento') return;
+
+        galleryModeTabs.forEach((btn) => {
+          const isCurrent = btn === tab;
+          btn.classList.toggle('is-active', isCurrent);
+          btn.setAttribute('aria-selected', String(isCurrent));
+        });
+
+        workGallery.classList.toggle('gallery--rail', mode === 'rail');
+        workGallery.classList.toggle('gallery--bento', mode === 'bento');
+        if (galleryRailBar) galleryRailBar.hidden = mode !== 'rail';
+
+        if (mode === 'rail') {
+          window.requestAnimationFrame(updateRailControls);
+        }
+      });
+    });
+  }
+
   const slides = bentoItems.map((item) => ({
     src: item.dataset.full || item.querySelector('img')?.src || '',
     alt: item.querySelector('img')?.alt || '',

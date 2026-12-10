@@ -1,3 +1,6 @@
+// Google Apps Script Web App endpoint для отправки заявок на почту
+const BOOKING_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzlleC8240lJgIbkFLjnps4GW_MMBp-h79isLHilgX40fUHAlHmY9WL3fr5FO_1qSIkkw/exec';
+
 document.addEventListener('DOMContentLoaded', () => {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -504,9 +507,264 @@ document.addEventListener('DOMContentLoaded', () => {
     );
   }
 
+  // Booking Modal + Google Apps Script Mailer
+  const bookingModal = document.getElementById('bookingModal');
+  const bookingBackdrop = document.getElementById('bookingBackdrop');
+  const bookingClose = document.getElementById('bookingClose');
+  const bookingDone = document.getElementById('bookingDone');
+  const bookingForm = document.getElementById('bookingForm');
+  const bookingSuccess = document.getElementById('bookingSuccess');
+  const bookingSuccessText = document.getElementById('bookingSuccessText');
+  const bookingError = document.getElementById('bookingError');
+  const bookingSubmit = document.getElementById('bookingSubmit');
+  const discSizeField = document.getElementById('discSizeField');
+  const bookingQtyInput = document.getElementById('bookingQty');
+  const qtyValEl = document.getElementById('qtyVal');
+  const qtyDecBtn = document.getElementById('qtyDec');
+  const qtyIncBtn = document.getElementById('qtyInc');
+  const qtyPresetBtns = Array.from(document.querySelectorAll('[data-qty-preset]'));
+  const bookingEstimate = document.getElementById('bookingEstimate');
+  const bookingEstimateDetail = document.getElementById('bookingEstimateDetail');
+  const bookingDate = document.getElementById('bookingDate');
+  const bookingTime = document.getElementById('bookingTime');
+  const bookingName = document.getElementById('bookingName');
+  const bookingPhone = document.getElementById('bookingPhone');
+  const bookingComment = document.getElementById('bookingComment');
+  const bookingRemoved = document.getElementById('bookingRemoved');
+  const openBookingBtns = Array.from(document.querySelectorAll('[data-open-booking]'));
+
+  let bookingTriggerEl = null;
+
+  const formatRub = (val) => `${new Intl.NumberFormat('ru-RU').format(val)} ₽`;
+
+  const getLocalIsoDate = () => {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  };
+
+  if (bookingDate) {
+    const today = getLocalIsoDate();
+    bookingDate.min = today;
+    if (!bookingDate.value) bookingDate.value = today;
+  }
+
+  const getBookingSelection = () => {
+    const partType = bookingForm?.querySelector('input[name="partType"]:checked')?.value || 'discs';
+    const sizeInput = bookingForm?.querySelector('input[name="discSize"]:checked');
+    const qty = Math.min(8, Math.max(1, Number(bookingQtyInput?.value || 2)));
+
+    if (partType === 'drums') {
+      return {
+        partType,
+        discSize: '',
+        qty,
+        unitPrice: 1500,
+        estimateText: formatRub(1500 * qty),
+        detailText: `${qty} шт × 1 500 ₽`,
+      };
+    }
+
+    const rawPrice = sizeInput?.dataset.price;
+    const unitPrice = rawPrice ? Number(rawPrice) : null;
+    const discSize = sizeInput?.value || '300–340 мм';
+
+    if (!unitPrice) {
+      return {
+        partType,
+        discSize,
+        qty,
+        unitPrice: null,
+        estimateText: `от ${formatRub(1000 * qty)}`,
+        detailText: `${qty} шт · уточним цену по диаметру`,
+      };
+    }
+
+    return {
+      partType,
+      discSize,
+      qty,
+      unitPrice,
+      estimateText: formatRub(unitPrice * qty),
+      detailText: `${qty} шт × ${formatRub(unitPrice)}`,
+    };
+  };
+
+  const syncBookingUI = () => {
+    const sel = getBookingSelection();
+    if (discSizeField) discSizeField.hidden = sel.partType === 'drums';
+    if (qtyValEl) qtyValEl.textContent = String(sel.qty);
+    if (qtyDecBtn) qtyDecBtn.disabled = sel.qty <= 1;
+    if (qtyIncBtn) qtyIncBtn.disabled = sel.qty >= 8;
+    qtyPresetBtns.forEach((btn) => {
+      btn.classList.toggle('is-active', Number(btn.dataset.qtyPreset) === sel.qty);
+    });
+    if (bookingEstimate) bookingEstimate.textContent = sel.estimateText;
+    if (bookingEstimateDetail) bookingEstimateDetail.textContent = sel.detailText;
+  };
+
+  const setQty = (nextQty) => {
+    const clamped = Math.min(8, Math.max(1, Number(nextQty) || 2));
+    if (bookingQtyInput) bookingQtyInput.value = String(clamped);
+    syncBookingUI();
+  };
+
+  const showBookingError = (msg) => {
+    if (!bookingError) return;
+    bookingError.textContent = msg;
+    bookingError.hidden = !msg;
+  };
+
+  const openBookingModal = (trigger) => {
+    if (!bookingModal) return;
+    if (burgerBtn?.getAttribute('aria-expanded') === 'true') setMenuOpen(false);
+    bookingTriggerEl = trigger || document.activeElement;
+    if (bookingForm) bookingForm.hidden = false;
+    if (bookingSuccess) bookingSuccess.hidden = true;
+    showBookingError('');
+    syncBookingUI();
+
+    bookingModal.setAttribute('aria-hidden', 'false');
+    bookingModal.classList.add('is-open');
+    document.body.classList.add('is-locked');
+    bookingClose?.focus();
+  };
+
+  const closeBookingModal = () => {
+    if (!bookingModal || !bookingModal.classList.contains('is-open')) return;
+    bookingModal.classList.remove('is-open');
+    bookingModal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('is-locked');
+    if (bookingTriggerEl instanceof HTMLElement) {
+      bookingTriggerEl.focus();
+    }
+  };
+
+  openBookingBtns.forEach((btn) => {
+    btn.addEventListener('click', () => openBookingModal(btn));
+  });
+
+  bookingClose?.addEventListener('click', closeBookingModal);
+  bookingBackdrop?.addEventListener('click', closeBookingModal);
+  bookingDone?.addEventListener('click', closeBookingModal);
+
+  bookingForm?.addEventListener('change', (e) => {
+    if (e.target.name === 'partType' || e.target.name === 'discSize') {
+      syncBookingUI();
+    }
+  });
+
+  qtyDecBtn?.addEventListener('click', () => setQty((Number(bookingQtyInput?.value || 2)) - 1));
+  qtyIncBtn?.addEventListener('click', () => setQty((Number(bookingQtyInput?.value || 2)) + 1));
+  qtyPresetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => setQty(btn.dataset.qtyPreset));
+  });
+
+  bookingForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    showBookingError('');
+
+    const dateVal = bookingDate?.value.trim() || '';
+    const timeVal = bookingTime?.value.trim() || '';
+    const nameVal = bookingName?.value.trim() || '';
+    const phoneVal = bookingPhone?.value.trim() || '';
+    const phoneDigits = phoneVal.replace(/\D/g, '');
+    const commentVal = bookingComment?.value.trim() || '';
+    const honeypotVal = bookingForm.querySelector('input[name="website"]')?.value || '';
+
+    if (!dateVal) {
+      showBookingError('Выберите желаемую дату визита.');
+      bookingDate?.focus();
+      return;
+    }
+    if (!timeVal) {
+      showBookingError('Выберите удобное время.');
+      bookingTime?.focus();
+      return;
+    }
+    if (!nameVal) {
+      showBookingError('Укажите, как к вам обращаться.');
+      bookingName?.focus();
+      return;
+    }
+    if (phoneDigits.length < 10) {
+      showBookingError('Укажите корректный номер телефона для подтверждения.');
+      bookingPhone?.focus();
+      return;
+    }
+    if (!bookingRemoved?.checked) {
+      showBookingError('Подтвердите, что привезёте уже снятые детали.');
+      bookingRemoved?.focus();
+      return;
+    }
+
+    if (!BOOKING_ENDPOINT) {
+      showBookingError('Отправка пока не подключена — добавьте ссылку Google Apps Script в сайт.');
+      return;
+    }
+
+    const sel = getBookingSelection();
+    const payload = {
+      website: honeypotVal,
+      partType: sel.partType,
+      discSize: sel.discSize,
+      quantity: sel.qty,
+      estimate: sel.estimateText,
+      date: dateVal,
+      time: timeVal,
+      name: nameVal,
+      phone: phoneVal,
+      comment: commentVal,
+    };
+
+    const originalText = bookingSubmit?.textContent || 'Отправить заявку';
+    if (bookingSubmit) {
+      bookingSubmit.disabled = true;
+      bookingSubmit.textContent = 'Отправляем…';
+    }
+
+    try {
+      const response = await fetch(BOOKING_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json().catch(() => ({ ok: response.ok }));
+      if (!response.ok || result.ok === false) {
+        throw new Error(result.error || 'Не удалось отправить заявку');
+      }
+
+      const partText = sel.partType === 'drums'
+        ? `барабаны, ${sel.qty} шт`
+        : `диски (${sel.discSize.toLowerCase()}), ${sel.qty} шт`;
+
+      if (bookingSuccessText) {
+        bookingSuccessText.textContent = `${dateVal} в ${timeVal} · ${partText} · ${sel.estimateText}.`;
+      }
+      bookingForm.reset();
+      if (bookingDate) bookingDate.value = getLocalIsoDate();
+      setQty(2);
+      bookingForm.hidden = true;
+      if (bookingSuccess) bookingSuccess.hidden = false;
+    } catch {
+      showBookingError('Не удалось отправить заявку. Позвоните нам по номеру ниже.');
+    } finally {
+      if (bookingSubmit) {
+        bookingSubmit.disabled = false;
+        bookingSubmit.textContent = originalText;
+      }
+    }
+  });
+
+  syncBookingUI();
+
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (lightbox?.classList.contains('is-open')) {
+      if (bookingModal?.classList.contains('is-open')) {
+        closeBookingModal();
+      } else if (lightbox?.classList.contains('is-open')) {
         closeLightbox();
       } else if (burgerBtn?.getAttribute('aria-expanded') === 'true') {
         setMenuOpen(false);

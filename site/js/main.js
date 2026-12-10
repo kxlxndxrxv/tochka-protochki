@@ -1,5 +1,6 @@
-// Google Apps Script Web App endpoint для отправки заявок на почту
-const BOOKING_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzlleC8240lJgIbkFLjnps4GW_MMBp-h79isLHilgX40fUHAlHmY9WL3fr5FO_1qSIkkw/exec';
+// Web3Forms endpoint и ключ доступа для отправки заявок на почту
+const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+const WEB3FORMS_ACCESS_KEY = '7542e329-b881-4f78-88f5-689ee396288c';
 
 document.addEventListener('DOMContentLoaded', () => {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -779,7 +780,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const phoneVal = bookingPhone?.value.trim() || '';
     const phoneDigits = phoneVal.replace(/\D/g, '');
     const commentVal = bookingComment?.value.trim() || '';
-    const honeypotVal = bookingForm.querySelector('input[name="website"]')?.value || '';
+    const isBot = bookingForm.querySelector('input[name="botcheck"]')?.checked || false;
 
     if (!dateVal) {
       showBookingError('Выберите желаемую дату визита.');
@@ -807,24 +808,40 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    if (!BOOKING_ENDPOINT) {
-      showBookingError('Отправка пока не подключена — добавьте ссылку Google Apps Script в сайт.');
+    const sel = getBookingSelection();
+    const partText = sel.partType === 'drums'
+      ? `барабаны, ${sel.qty} шт`
+      : `диски (${sel.discSize.toLowerCase()}), ${sel.qty} шт`;
+
+    if (isBot) {
+      if (bookingSuccessText) {
+        bookingSuccessText.textContent = `${dateVal} в ${timeVal} · ${partText} · ${sel.estimateText}.`;
+      }
+      bookingForm.hidden = true;
+      if (bookingSuccess) bookingSuccess.hidden = false;
       return;
     }
 
-    const sel = getBookingSelection();
+    const partLabel = sel.partType === 'drums' ? 'Барабаны' : 'Тормозные диски';
     const payload = {
-      website: honeypotVal,
-      partType: sel.partType,
-      discSize: sel.discSize,
-      quantity: sel.qty,
-      estimate: sel.estimateText,
-      date: dateVal,
-      time: timeVal,
-      name: nameVal,
-      phone: phoneVal,
-      comment: commentVal,
+      access_key: WEB3FORMS_ACCESS_KEY,
+      subject: `Новая заявка — Точка Проточки: ${partLabel} (${sel.qty} шт), ${dateVal} в ${timeVal}`,
+      from_name: 'Точка Проточки | Сайт',
+      Имя: nameVal,
+      Телефон: phoneVal,
+      'Желаемая дата': dateVal,
+      'Удобное время': `${timeVal} (согласовать по телефону)`,
+      'Тип детали': partLabel,
+      Количество: `${sel.qty} шт`,
+      'Ориентировочная стоимость': sel.estimateText,
+      'Снятые детали': 'Подтверждено: клиент привезёт уже снятые детали',
     };
+    if (sel.partType !== 'drums' && sel.discSize) {
+      payload['Размер диска'] = sel.discSize;
+    }
+    if (commentVal) {
+      payload['Комментарий / авто'] = commentVal;
+    }
 
     const originalText = bookingSubmit?.textContent || 'Отправить заявку';
     if (bookingSubmit) {
@@ -833,19 +850,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     try {
-      const response = await fetch(BOOKING_ENDPOINT, {
+      const response = await fetch(WEB3FORMS_ENDPOINT, {
         method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
         body: JSON.stringify(payload),
       });
-      const result = await response.json().catch(() => ({ ok: response.ok }));
-      if (!response.ok || result.ok === false) {
-        throw new Error(result.error || 'Не удалось отправить заявку');
+      const result = await response.json().catch(() => ({ success: false }));
+      if (!response.ok || result.success === false) {
+        throw new Error(result.message || 'Не удалось отправить заявку');
       }
-
-      const partText = sel.partType === 'drums'
-        ? `барабаны, ${sel.qty} шт`
-        : `диски (${sel.discSize.toLowerCase()}), ${sel.qty} шт`;
 
       if (bookingSuccessText) {
         bookingSuccessText.textContent = `${dateVal} в ${timeVal} · ${partText} · ${sel.estimateText}.`;

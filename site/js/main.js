@@ -526,7 +526,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const bookingEstimate = document.getElementById('bookingEstimate');
   const bookingEstimateDetail = document.getElementById('bookingEstimateDetail');
   const bookingDate = document.getElementById('bookingDate');
-  const bookingTime = document.getElementById('bookingTime');
+  const datePresetBtns = Array.from(document.querySelectorAll('[data-date-preset]'));
   const bookingName = document.getElementById('bookingName');
   const bookingPhone = document.getElementById('bookingPhone');
   const bookingComment = document.getElementById('bookingComment');
@@ -537,18 +537,122 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const formatRub = (val) => `${new Intl.NumberFormat('ru-RU').format(val)} ₽`;
 
-  const getLocalIsoDate = () => {
+  const getLocalIsoDate = (offsetDays = 0) => {
     const d = new Date();
+    d.setDate(d.getDate() + offsetDays);
     const y = d.getFullYear();
     const m = String(d.getMonth() + 1).padStart(2, '0');
     const day = String(d.getDate()).padStart(2, '0');
     return `${y}-${m}-${day}`;
   };
 
+  const syncDatePresets = () => {
+    if (!bookingDate) return;
+    const val = bookingDate.value;
+    datePresetBtns.forEach((btn) => {
+      const offset = Number(btn.dataset.datePreset || 0);
+      btn.classList.toggle('is-active', val === getLocalIsoDate(offset));
+    });
+  };
+
   if (bookingDate) {
-    const today = getLocalIsoDate();
+    const today = getLocalIsoDate(0);
     bookingDate.min = today;
     if (!bookingDate.value) bookingDate.value = today;
+    syncDatePresets();
+    bookingDate.addEventListener('change', syncDatePresets);
+  }
+
+  datePresetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!bookingDate) return;
+      const offset = Number(btn.dataset.datePreset || 0);
+      bookingDate.value = getLocalIsoDate(offset);
+      syncDatePresets();
+    });
+  });
+
+  // Live Name Mask (Cyrillic/Latin letters, spaces, hyphens, Title Case)
+  const formatNameMask = (raw) => {
+    const cleaned = String(raw || '')
+      .replace(/[^А-Яа-яЁёA-Za-z\s-]/g, '')
+      .replace(/^[\s-]+/, '')
+      .replace(/\s{2,}/g, ' ')
+      .replace(/-{2,}/g, '-');
+    return cleaned.replace(/(^|[\s-])([а-яёa-z])/g, (_, sep, ch) => sep + ch.toUpperCase());
+  };
+
+  if (bookingName) {
+    bookingName.addEventListener('input', () => {
+      const raw = bookingName.value;
+      const pos = bookingName.selectionStart ?? raw.length;
+      const next = formatNameMask(raw);
+      if (next !== raw) {
+        const beforeCaret = formatNameMask(raw.slice(0, pos));
+        bookingName.value = next;
+        const nextPos = Math.min(next.length, beforeCaret.length);
+        bookingName.setSelectionRange?.(nextPos, nextPos);
+      }
+    });
+
+    bookingName.addEventListener('blur', () => {
+      bookingName.value = formatNameMask(bookingName.value).replace(/[\s-]+$/, '');
+    });
+  }
+
+  // Live Russian Phone Mask: +7 (999) 000-00-00
+  const formatRuPhone = (raw) => {
+    let digits = String(raw || '').replace(/\D/g, '');
+    if (!digits) return '';
+    if (digits.length >= 12 && digits[0] === '7' && (digits[1] === '7' || digits[1] === '8')) {
+      digits = `7${digits.slice(2)}`;
+    } else if (digits[0] === '8') {
+      digits = `7${digits.slice(1)}`;
+    } else if (digits[0] !== '7') {
+      digits = `7${digits}`;
+    }
+    digits = digits.slice(0, 11);
+
+    if (digits.length === 1) return '+7';
+    if (digits.length <= 4) return `+7 (${digits.slice(1)}`;
+    if (digits.length <= 7) return `+7 (${digits.slice(1, 4)}) ${digits.slice(4)}`;
+    if (digits.length <= 9) return `+7 (${digits.slice(1, 4)}) ${digits.slice(4, 7)}-${digits.slice(7)}`;
+    return `+7 (${digits.slice(1, 4)}) ${digits.slice(4, 7)}-${digits.slice(7, 9)}-${digits.slice(9, 11)}`;
+  };
+
+  if (bookingPhone) {
+    bookingPhone.addEventListener('focus', () => {
+      if (!bookingPhone.value.trim()) {
+        bookingPhone.value = '+7 (';
+      }
+    });
+
+    bookingPhone.addEventListener('blur', () => {
+      const digits = bookingPhone.value.replace(/\D/g, '');
+      if (digits.length <= 1) {
+        bookingPhone.value = '';
+      }
+    });
+
+    bookingPhone.addEventListener('keydown', (e) => {
+      if (e.key !== 'Backspace') return;
+      const start = bookingPhone.selectionStart;
+      const end = bookingPhone.selectionEnd;
+      if (start === null || start !== end || start === 0) return;
+
+      const val = bookingPhone.value;
+      const prevChar = val[start - 1];
+      if (!/\d/.test(prevChar)) {
+        e.preventDefault();
+        const leftDigitsStripped = val.slice(0, start - 1).replace(/\d(?=[^\d]*$)/, '');
+        const nextVal = formatRuPhone(leftDigitsStripped + val.slice(start));
+        bookingPhone.value = nextVal;
+      }
+    });
+
+    bookingPhone.addEventListener('input', () => {
+      bookingPhone.value = formatRuPhone(bookingPhone.value);
+    });
   }
 
   const getBookingSelection = () => {
@@ -667,8 +771,11 @@ document.addEventListener('DOMContentLoaded', () => {
     showBookingError('');
 
     const dateVal = bookingDate?.value.trim() || '';
-    const timeVal = bookingTime?.value.trim() || '';
-    const nameVal = bookingName?.value.trim() || '';
+    const checkedTime = bookingForm.querySelector('input[name="time"]:checked');
+    const timeVal = checkedTime?.value || '';
+    const nameVal = bookingName ? formatNameMask(bookingName.value).replace(/[\s-]+$/, '') : '';
+    if (bookingName) bookingName.value = nameVal;
+    const nameLetters = nameVal.replace(/[^А-Яа-яЁёA-Za-z]/g, '');
     const phoneVal = bookingPhone?.value.trim() || '';
     const phoneDigits = phoneVal.replace(/\D/g, '');
     const commentVal = bookingComment?.value.trim() || '';
@@ -681,16 +788,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (!timeVal) {
       showBookingError('Выберите удобное время.');
-      bookingTime?.focus();
+      bookingForm.querySelector('input[name="time"]')?.focus();
       return;
     }
-    if (!nameVal) {
-      showBookingError('Укажите, как к вам обращаться.');
+    if (nameLetters.length < 2) {
+      showBookingError('Укажите, как к вам обращаться (минимум 2 буквы).');
       bookingName?.focus();
       return;
     }
-    if (phoneDigits.length < 10) {
-      showBookingError('Укажите корректный номер телефона для подтверждения.');
+    if (phoneDigits.length !== 11 || !phoneDigits.startsWith('7')) {
+      showBookingError('Введите номер телефона полностью: +7 (999) 000-00-00.');
       bookingPhone?.focus();
       return;
     }
@@ -744,7 +851,8 @@ document.addEventListener('DOMContentLoaded', () => {
         bookingSuccessText.textContent = `${dateVal} в ${timeVal} · ${partText} · ${sel.estimateText}.`;
       }
       bookingForm.reset();
-      if (bookingDate) bookingDate.value = getLocalIsoDate();
+      if (bookingDate) bookingDate.value = getLocalIsoDate(0);
+      syncDatePresets();
       setQty(2);
       bookingForm.hidden = true;
       if (bookingSuccess) bookingSuccess.hidden = false;

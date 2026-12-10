@@ -765,38 +765,72 @@
           <span class="booking-summary__val mono" id="bookingEstimate">2 500 ₽</span>
         </div>
 
-        <div class="booking-grid-2">
-          <div class="booking-field">
-            <label class="booking-label" for="bookingDate">Желаемая дата</label>
-            <input class="booking-input" id="bookingDate" name="date" type="date" required>
-          </div>
-          <div class="booking-field">
-            <label class="booking-label" for="bookingTime">Удобное время</label>
-            <select class="booking-input" id="bookingTime" name="time" required>
-              <option value="">Выберите время</option>
-              <option value="09:00">09:00</option>
-              <option value="10:00">10:00</option>
-              <option value="11:00">11:00</option>
-              <option value="12:00">12:00</option>
-              <option value="13:00">13:00</option>
-              <option value="14:00">14:00</option>
-              <option value="15:00">15:00</option>
-              <option value="16:00">16:00</option>
-              <option value="17:00">17:00</option>
-              <option value="18:00">18:00</option>
-            </select>
+        <div class="booking-field">
+          <label class="booking-label" for="bookingDate">Желаемая дата</label>
+          <div class="booking-date-row">
+            <input class="booking-input mono" id="bookingDate" name="date" type="date" required>
+            <div class="booking-date-presets" role="group" aria-label="Быстрый выбор даты">
+              <button class="booking-date-pill is-active" type="button" data-date-preset="0">Сегодня</button>
+              <button class="booking-date-pill" type="button" data-date-preset="1">Завтра</button>
+            </div>
           </div>
         </div>
-        <p class="booking-hint">Работаем по записи — окончательное время согласуем по телефону.</p>
+
+        <fieldset class="booking-field">
+          <legend class="booking-label">Удобное время</legend>
+          <div class="booking-times" id="bookingTimes" role="radiogroup" aria-label="Удобное время">
+            <label class="booking-time">
+              <input type="radio" name="time" value="09:00">
+              <span>09:00</span>
+            </label>
+            <label class="booking-time">
+              <input type="radio" name="time" value="10:00">
+              <span>10:00</span>
+            </label>
+            <label class="booking-time">
+              <input type="radio" name="time" value="11:00">
+              <span>11:00</span>
+            </label>
+            <label class="booking-time">
+              <input type="radio" name="time" value="12:00">
+              <span>12:00</span>
+            </label>
+            <label class="booking-time">
+              <input type="radio" name="time" value="13:00">
+              <span>13:00</span>
+            </label>
+            <label class="booking-time">
+              <input type="radio" name="time" value="14:00">
+              <span>14:00</span>
+            </label>
+            <label class="booking-time">
+              <input type="radio" name="time" value="15:00">
+              <span>15:00</span>
+            </label>
+            <label class="booking-time">
+              <input type="radio" name="time" value="16:00">
+              <span>16:00</span>
+            </label>
+            <label class="booking-time">
+              <input type="radio" name="time" value="17:00">
+              <span>17:00</span>
+            </label>
+            <label class="booking-time">
+              <input type="radio" name="time" value="18:00">
+              <span>18:00</span>
+            </label>
+          </div>
+          <p class="booking-hint">Работаем по записи — окончательное время согласуем по телефону.</p>
+        </fieldset>
 
         <div class="booking-grid-2">
           <div class="booking-field">
             <label class="booking-label" for="bookingName">Ваше имя</label>
-            <input class="booking-input" id="bookingName" name="name" type="text" autocomplete="name" placeholder="Например, Александр" required>
+            <input class="booking-input" id="bookingName" name="name" type="text" autocomplete="name" maxlength="40" spellcheck="false" placeholder="Например, Александр" required>
           </div>
           <div class="booking-field">
             <label class="booking-label" for="bookingPhone">Телефон</label>
-            <input class="booking-input mono" id="bookingPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 (999) 000-00-00" required>
+            <input class="booking-input mono" id="bookingPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="18" placeholder="+7 (999) 000-00-00" required>
           </div>
         </div>
 

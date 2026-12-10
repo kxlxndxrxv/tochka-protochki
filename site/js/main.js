@@ -225,6 +225,10 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentPct = 50;
     let manualOverride = false;
     let activePointerId = null;
+    let gestureMode = 'idle'; // 'idle' | 'pending' | 'drag' | 'scroll'
+    let startX = 0;
+    let startY = 0;
+    let startedOnHandle = false;
     let rafPending = false;
 
     const applyComparePosition = (pct) => {
@@ -253,7 +257,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const syncScrollStory = () => {
       rafPending = false;
-      if (prefersReducedMotion || !compareStory || activePointerId !== null) return;
+      if (prefersReducedMotion || !compareStory || gestureMode === 'drag') return;
 
       const rect = compareStory.getBoundingClientRect();
       const scrollable = rect.height - window.innerHeight;
@@ -290,33 +294,69 @@ document.addEventListener('DOMContentLoaded', () => {
       { passive: true }
     );
 
-    compareRange.addEventListener('pointerdown', (e) => {
+    compareStage.addEventListener('pointerdown', (e) => {
       if (activePointerId !== null) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+
       activePointerId = e.pointerId;
-      manualOverride = true;
-      document.body.classList.add('is-dragging');
-      compareRange.setPointerCapture?.(e.pointerId);
-      updateFromClientX(e.clientX);
+      if (e.pointerType === 'mouse') {
+        gestureMode = 'drag';
+        manualOverride = true;
+        document.body.classList.add('is-dragging');
+        compareStage.setPointerCapture?.(e.pointerId);
+        updateFromClientX(e.clientX);
+        return;
+      }
+
+      gestureMode = 'pending';
+      startX = e.clientX;
+      startY = e.clientY;
+      startedOnHandle = Boolean(e.target?.closest?.('.compare-stage__handle'));
     });
 
-    compareRange.addEventListener('pointermove', (e) => {
-      if (e.pointerId !== activePointerId) return;
-      updateFromClientX(e.clientX);
+    compareStage.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== activePointerId || gestureMode === 'scroll') return;
+
+      if (gestureMode === 'pending') {
+        const dx = Math.abs(e.clientX - startX);
+        const dy = Math.abs(e.clientY - startY);
+
+        if (dy > 8 && dy >= dx) {
+          gestureMode = 'scroll';
+          activePointerId = null;
+          return;
+        }
+
+        const horizontalCommit = startedOnHandle ? (dx > 6 && dx > dy) : (dx > 12 && dx > dy * 1.3);
+        if (!horizontalCommit) return;
+
+        gestureMode = 'drag';
+        manualOverride = true;
+        document.body.classList.add('is-dragging');
+        compareStage.setPointerCapture?.(e.pointerId);
+      }
+
+      if (gestureMode === 'drag') {
+        updateFromClientX(e.clientX);
+      }
     });
 
     const releasePointer = (e) => {
       if (e.pointerId !== activePointerId) return;
+      if (gestureMode === 'drag') {
+        document.body.classList.remove('is-dragging');
+        compareStage.releasePointerCapture?.(e.pointerId);
+      }
       activePointerId = null;
-      document.body.classList.remove('is-dragging');
-      compareRange.releasePointerCapture?.(e.pointerId);
+      gestureMode = 'idle';
     };
 
-    compareRange.addEventListener('pointerup', releasePointer);
-    compareRange.addEventListener('pointercancel', releasePointer);
+    compareStage.addEventListener('pointerup', releasePointer);
+    compareStage.addEventListener('pointercancel', releasePointer);
 
     // Keyboard & accessibility fallback
     compareRange.addEventListener('input', (e) => {
-      if (activePointerId !== null) return;
+      if (gestureMode === 'drag') return;
       manualOverride = true;
       applyComparePosition(e.target.value);
     });

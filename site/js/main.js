@@ -467,6 +467,24 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Directions view switcher (Yandex Maps vs Box № 157 scheme)
+  const visitViewTabs = Array.from(document.querySelectorAll('[data-visit-view]'));
+  const visitYandexPane = document.getElementById('visitYandexPane');
+  const visitSchemePane = document.getElementById('visitSchemePane');
+
+  visitViewTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const view = tab.dataset.visitView || 'yandex';
+      visitViewTabs.forEach((btn) => {
+        const active = btn === tab;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+      if (visitYandexPane) visitYandexPane.hidden = view !== 'yandex';
+      if (visitSchemePane) visitSchemePane.hidden = view !== 'scheme';
+    });
+  });
+
   const showRelativeSlide = (delta) => {
     if (lightboxMode !== 'gallery' || !slides.length) return;
     currentIndex = (currentIndex + delta + slides.length) % slides.length;
@@ -527,6 +545,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const bookingEstimateDetail = document.getElementById('bookingEstimateDetail');
   const bookingDate = document.getElementById('bookingDate');
   const datePresetBtns = Array.from(document.querySelectorAll('[data-date-preset]'));
+  const bookingTimeInputs = Array.from(bookingForm?.querySelectorAll('input[name="time"]') || []);
+  const bookingTimeHint = document.getElementById('bookingTimeHint');
+  const defaultTimeHint = bookingTimeHint?.textContent || '';
   const bookingName = document.getElementById('bookingName');
   const bookingPhone = document.getElementById('bookingPhone');
   const bookingComment = document.getElementById('bookingComment');
@@ -537,8 +558,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const formatRub = (val) => `${new Intl.NumberFormat('ru-RU').format(val)} ₽`;
 
-  const getLocalIsoDate = (offsetDays = 0) => {
-    const d = new Date();
+  const getLocalIsoDate = (offsetDays = 0, baseDate = new Date()) => {
+    const d = new Date(baseDate.getTime());
     d.setDate(d.getDate() + offsetDays);
     const y = d.getFullYear();
     const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -546,29 +567,75 @@ document.addEventListener('DOMContentLoaded', () => {
     return `${y}-${m}-${day}`;
   };
 
-  const syncDatePresets = () => {
+  const isTimeSlotPast = (dateStr, timeStr, now = new Date()) => {
+    const today = getLocalIsoDate(0, now);
+    if (!dateStr || dateStr < today) return true;
+    if (dateStr > today) return false;
+    const [h, m] = String(timeStr || '').split(':').map(Number);
+    if (Number.isNaN(h) || Number.isNaN(m)) return false;
+    return h * 60 + m <= now.getHours() * 60 + now.getMinutes();
+  };
+
+  const syncDatePresets = (now = new Date()) => {
     if (!bookingDate) return;
     const val = bookingDate.value;
     datePresetBtns.forEach((btn) => {
       const offset = Number(btn.dataset.datePreset || 0);
-      btn.classList.toggle('is-active', val === getLocalIsoDate(offset));
+      btn.classList.toggle('is-active', val === getLocalIsoDate(offset, now));
     });
   };
 
+  const syncBookingTimeSlots = ({ autoAdvanceIfTodayClosed = false } = {}) => {
+    const now = new Date();
+    const today = getLocalIsoDate(0, now);
+    if (bookingDate) bookingDate.min = today;
+
+    const allTodayPast =
+      bookingTimeInputs.length > 0 &&
+      bookingTimeInputs.every((inp) => isTimeSlotPast(today, inp.value, now));
+
+    const todayPresetBtn = datePresetBtns.find((btn) => Number(btn.dataset.datePreset) === 0);
+    if (todayPresetBtn) todayPresetBtn.disabled = allTodayPast;
+
+    if (bookingDate) {
+      if (!bookingDate.value || bookingDate.value < today) {
+        bookingDate.value = allTodayPast ? getLocalIsoDate(1, now) : today;
+      } else if (autoAdvanceIfTodayClosed && bookingDate.value === today && allTodayPast) {
+        bookingDate.value = getLocalIsoDate(1, now);
+      }
+      syncDatePresets(now);
+    }
+
+    const activeDate = bookingDate?.value || today;
+    let availableCount = 0;
+    bookingTimeInputs.forEach((input) => {
+      const past = isTimeSlotPast(activeDate, input.value, now);
+      input.disabled = past;
+      input.closest('.booking-time')?.classList.toggle('is-disabled', past);
+      if (past && input.checked) input.checked = false;
+      if (!past) availableCount += 1;
+    });
+
+    if (bookingTimeHint) {
+      bookingTimeHint.textContent = availableCount === 0
+        ? 'На сегодня свободного времени уже нет — выберите завтра или другую дату.'
+        : defaultTimeHint;
+    }
+  };
+
   if (bookingDate) {
-    const today = getLocalIsoDate(0);
-    bookingDate.min = today;
-    if (!bookingDate.value) bookingDate.value = today;
-    syncDatePresets();
-    bookingDate.addEventListener('change', syncDatePresets);
+    syncBookingTimeSlots({ autoAdvanceIfTodayClosed: true });
+    bookingDate.addEventListener('change', () => {
+      syncBookingTimeSlots({ autoAdvanceIfTodayClosed: false });
+    });
   }
 
   datePresetBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      if (!bookingDate) return;
+      if (!bookingDate || btn.disabled) return;
       const offset = Number(btn.dataset.datePreset || 0);
       bookingDate.value = getLocalIsoDate(offset);
-      syncDatePresets();
+      syncBookingTimeSlots({ autoAdvanceIfTodayClosed: false });
     });
   });
 
@@ -728,6 +795,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (bookingForm) bookingForm.hidden = false;
     if (bookingSuccess) bookingSuccess.hidden = true;
     showBookingError('');
+    syncBookingTimeSlots({ autoAdvanceIfTodayClosed: true });
     syncBookingUI();
 
     bookingModal.setAttribute('aria-hidden', 'false');
@@ -786,9 +854,20 @@ document.addEventListener('DOMContentLoaded', () => {
       bookingDate?.focus();
       return;
     }
+    if (dateVal < getLocalIsoDate(0)) {
+      syncBookingTimeSlots({ autoAdvanceIfTodayClosed: false });
+      showBookingError('Нельзя выбрать прошедшую дату.');
+      bookingDate?.focus();
+      return;
+    }
     if (!timeVal) {
       showBookingError('Выберите удобное время.');
-      bookingForm.querySelector('input[name="time"]')?.focus();
+      bookingForm.querySelector('input[name="time"]:not(:disabled)')?.focus();
+      return;
+    }
+    if (isTimeSlotPast(dateVal, timeVal)) {
+      syncBookingTimeSlots({ autoAdvanceIfTodayClosed: false });
+      showBookingError('Это время уже прошло — выберите более поздний час или другую дату.');
       return;
     }
     if (nameLetters.length < 2) {
@@ -851,8 +930,7 @@ document.addEventListener('DOMContentLoaded', () => {
         bookingSuccessText.textContent = `${dateVal} в ${timeVal} · ${partText} · ${sel.estimateText}.`;
       }
       bookingForm.reset();
-      if (bookingDate) bookingDate.value = getLocalIsoDate(0);
-      syncDatePresets();
+      syncBookingTimeSlots({ autoAdvanceIfTodayClosed: true });
       setQty(2);
       bookingForm.hidden = true;
       if (bookingSuccess) bookingSuccess.hidden = false;

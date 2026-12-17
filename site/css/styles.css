@@ -1888,6 +1888,24 @@ button {
     gap: 24px;
   }
 
+  .process-video-tabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-self: stretch;
+    flex-wrap: nowrap;
+  }
+
+  .process-video-tab {
+    min-height: 40px;
+    padding: 8px 6px;
+    font-size: 12px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .process-video-frame {
     max-width: 100%;
     border-radius: var(--radius-md);
@@ -1964,13 +1982,6 @@ button {
 
   .lightbox__arrow--next {
     right: 16px;
-  }
-}
-
-@media (max-width: 420px) {
-  .process-video-tab {
-    padding: 10px 12px;
-    font-size: 13px;
   }
 }
 

@@ -170,185 +170,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (footerSection) barObserver.observe(footerSection);
   }
 
-  // Scroll-Driven "Before -> After" Story + Interruptible 1:1 Pointer Drag
-  const compareStory = document.getElementById('before-after');
-  const compareStage = document.getElementById('compareStage');
-  const compareBeforeWrap = document.getElementById('compareBeforeWrap');
-  const compareDivider = document.getElementById('compareDivider');
-  const compareRange = document.getElementById('compareRange');
-  const compareBeforeImg = document.getElementById('compareBeforeImg');
-  const compareAfterImg = document.getElementById('compareAfterImg');
-  const compareStoryFill = document.getElementById('compareStoryFill');
-  const phaseBeforeEl = document.querySelector('.compare-story__phase[data-phase="before"]');
-  const phaseAfterEl = document.querySelector('.compare-story__phase[data-phase="after"]');
-  const compareTabs = Array.from(document.querySelectorAll('.compare-tab'));
-
-  const comparePairs = {
-    '1': {
-      before: 'img/compare-1-before.jpg',
-      after: 'img/compare-1-after.jpg',
-      altBefore: 'Комплект 1: тормозной диск до проточки',
-      altAfter: 'Комплект 1: тормозной диск после проточки',
-    },
-    '2': {
-      before: 'img/compare-2-before.jpg',
-      after: 'img/compare-2-after.jpg',
-      altBefore: 'Комплект 2: тормозной диск с коррозией до проточки',
-      altAfter: 'Комплект 2: тормозной диск после проточки',
-    },
-    '3': {
-      before: 'img/compare-3-before.jpg',
-      after: 'img/compare-3-after.jpg',
-      altBefore: 'Комплект 3: вентилируемый диск до проточки',
-      altAfter: 'Комплект 3: вентилируемый диск после проточки',
-    },
-  };
-
-  if (compareStory && 'IntersectionObserver' in window) {
-    const preloadObserver = new IntersectionObserver(
-      (entries, obs) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        obs.disconnect();
-        Object.values(comparePairs).forEach((pair) => {
-          new Image().src = pair.before;
-          new Image().src = pair.after;
-        });
-      },
-      { rootMargin: '350px 0px' }
-    );
-    preloadObserver.observe(compareStory);
-  }
-
-  if (compareStage && compareBeforeWrap && compareDivider && compareRange) {
-    let currentPct = 50;
-    let activePointerId = null;
-    let gestureMode = 'idle'; // 'idle' | 'pending' | 'drag' | 'scroll'
-    let startX = 0;
-    let startY = 0;
-    let startedOnHandle = false;
-
-    const applyComparePosition = (pct) => {
-      currentPct = Math.min(100, Math.max(0, Number(pct)));
-      const width = compareStage.clientWidth;
-      const xPx = (width * currentPct) / 100;
-      compareBeforeWrap.style.clipPath = `inset(0 ${100 - currentPct}% 0 0)`;
-      compareDivider.style.transform = `translate3d(${xPx}px, 0, 0)`;
-
-      const revealProgress = (100 - currentPct) / 100;
-      if (compareStoryFill) {
-        compareStoryFill.style.transform = `scaleX(${revealProgress})`;
-      }
-      phaseBeforeEl?.classList.toggle('is-active', currentPct > 50);
-      phaseAfterEl?.classList.toggle('is-active', currentPct <= 50);
-    };
-
-    const updateFromClientX = (clientX) => {
-      const rect = compareStage.getBoundingClientRect();
-      if (!rect.width) return;
-      const pct = ((clientX - rect.left) / rect.width) * 100;
-      const clamped = Math.min(100, Math.max(0, pct));
-      compareRange.value = String(Math.round(clamped));
-      applyComparePosition(clamped);
-    };
-
-    applyComparePosition(50);
-    window.addEventListener(
-      'resize',
-      () => {
-        applyComparePosition(currentPct);
-      },
-      { passive: true }
-    );
-
-    compareStage.addEventListener('pointerdown', (e) => {
-      if (activePointerId !== null) return;
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-
-      activePointerId = e.pointerId;
-      if (e.pointerType === 'mouse') {
-        gestureMode = 'drag';
-        document.body.classList.add('is-dragging');
-        compareStage.setPointerCapture?.(e.pointerId);
-        updateFromClientX(e.clientX);
-        return;
-      }
-
-      gestureMode = 'pending';
-      startX = e.clientX;
-      startY = e.clientY;
-      startedOnHandle = Boolean(e.target?.closest?.('.compare-stage__handle'));
-    });
-
-    compareStage.addEventListener('pointermove', (e) => {
-      if (e.pointerId !== activePointerId || gestureMode === 'scroll') return;
-
-      if (gestureMode === 'pending') {
-        const dx = Math.abs(e.clientX - startX);
-        const dy = Math.abs(e.clientY - startY);
-
-        if (dy > 8 && dy >= dx) {
-          gestureMode = 'scroll';
-          activePointerId = null;
-          return;
-        }
-
-        const horizontalCommit = startedOnHandle ? (dx > 6 && dx > dy) : (dx > 12 && dx > dy * 1.3);
-        if (!horizontalCommit) return;
-
-        gestureMode = 'drag';
-        document.body.classList.add('is-dragging');
-        compareStage.setPointerCapture?.(e.pointerId);
-      }
-
-      if (gestureMode === 'drag') {
-        updateFromClientX(e.clientX);
-      }
-    });
-
-    const releasePointer = (e) => {
-      if (e.pointerId !== activePointerId) return;
-      if (gestureMode === 'drag') {
-        document.body.classList.remove('is-dragging');
-        compareStage.releasePointerCapture?.(e.pointerId);
-      }
-      activePointerId = null;
-      gestureMode = 'idle';
-    };
-
-    compareStage.addEventListener('pointerup', releasePointer);
-    compareStage.addEventListener('pointercancel', releasePointer);
-
-    // Keyboard & accessibility fallback
-    compareRange.addEventListener('input', (e) => {
-      if (gestureMode === 'drag') return;
-      applyComparePosition(e.target.value);
-    });
-
-    compareTabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        const pair = comparePairs[tab.dataset.pair];
-        if (!pair) return;
-
-        compareTabs.forEach((btn) => {
-          const isCurrent = btn === tab;
-          btn.classList.toggle('is-active', isCurrent);
-          btn.setAttribute('aria-selected', String(isCurrent));
-        });
-
-        if (compareBeforeImg) {
-          compareBeforeImg.src = pair.before;
-          compareBeforeImg.alt = pair.altBefore;
-        }
-        if (compareAfterImg) {
-          compareAfterImg.src = pair.after;
-          compareAfterImg.alt = pair.altAfter;
-        }
-
-        applyComparePosition(currentPct);
-      });
-    });
-  }
-
   // Bento Gallery & Smooth Lightbox
   const bentoItems = Array.from(document.querySelectorAll('#workGallery .bento-item'));
 
@@ -427,14 +248,50 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Directions view switcher (Yandex Maps vs Box № 157 scheme)
+  // Zoom real before/after workshop photos in lightbox
+  document.querySelectorAll('[data-single-full]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const img = btn.querySelector('img');
+      const src = btn.dataset.singleFull || img?.getAttribute('src') || '';
+      if (!src) return;
+      openLightbox({
+        mode: 'single',
+        src,
+        alt: img?.getAttribute('alt') || '',
+      });
+    });
+  });
+
+  // Directions view switcher (Yandex Maps vs Box № 157 scheme) + Deferred map load
   const visitViewTabs = Array.from(document.querySelectorAll('[data-visit-view]'));
   const visitYandexPane = document.getElementById('visitYandexPane');
   const visitSchemePane = document.getElementById('visitSchemePane');
+  const visitYandexFrame = visitYandexPane?.querySelector('iframe[data-src]');
+
+  const loadYandexMap = () => {
+    if (visitYandexFrame && !visitYandexFrame.getAttribute('src') && visitYandexFrame.dataset.src) {
+      visitYandexFrame.setAttribute('src', visitYandexFrame.dataset.src);
+    }
+  };
+
+  if (visitYandexFrame && directionsSection && 'IntersectionObserver' in window) {
+    const mapObserver = new IntersectionObserver(
+      (entries, obs) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        loadYandexMap();
+        obs.disconnect();
+      },
+      { rootMargin: '450px 0px' }
+    );
+    mapObserver.observe(directionsSection);
+  } else {
+    loadYandexMap();
+  }
 
   visitViewTabs.forEach((tab) => {
     tab.addEventListener('click', () => {
       const view = tab.dataset.visitView || 'yandex';
+      if (view === 'yandex') loadYandexMap();
       visitViewTabs.forEach((btn) => {
         const active = btn === tab;
         btn.classList.toggle('is-active', active);

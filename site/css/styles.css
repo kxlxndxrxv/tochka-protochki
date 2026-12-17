@@ -90,11 +90,6 @@ body.is-locked {
   overflow: hidden;
 }
 
-body.is-dragging {
-  user-select: none;
-  -webkit-user-select: none;
-}
-
 ::selection {
   background-color: var(--accent);
   color: #FFFFFF;
@@ -868,205 +863,120 @@ button {
   display: none;
 }
 
-/* Section 2: Compact Before / After Interactive Comparison */
+/* Section 2: Real Workshop Results (3 Side-by-Side Diptychs) */
 .compare-section {
   scroll-margin-top: var(--nav-height);
 }
 
-.compare-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 48px;
-  align-items: center;
+.results__head {
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto clamp(32px, 4vw, 48px);
 }
 
-.compare-layout__side .section__title {
+.results__title {
   color: var(--ink-on-dark);
-  margin-bottom: 20px;
+  margin-bottom: 14px;
 }
 
-.compare-story__phases {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.compare-story__phase {
-  margin: 0;
-  max-width: 34ch;
-  font-size: clamp(20px, 2.2vw, 26px);
-  font-weight: 600;
-  line-height: 1.24;
-  letter-spacing: -0.02em;
-  color: #6B717D;
-  transition: color 240ms var(--ease-out);
-}
-
-.compare-story__phase.is-active {
-  color: var(--ink-on-dark);
-}
-
-.compare-story__bar {
-  width: 100%;
-  max-width: 280px;
-  height: 2px;
-  margin: 22px 0 14px;
-  background-color: rgba(255, 255, 255, 0.14);
-  border-radius: 2px;
-  overflow: hidden;
-}
-
-.compare-story__bar-fill {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background-color: var(--accent);
-  transform-origin: left;
-  transform: scaleX(0.5);
-  will-change: transform;
-}
-
-.compare-layout__hint {
-  margin: 0 0 24px;
-  max-width: 40ch;
-  font-size: 14px;
+.results__subtitle {
+  margin: 0 auto;
+  max-width: 52ch;
+  font-size: 16px;
+  line-height: 1.5;
   color: var(--ink-on-dark-muted);
 }
 
-.compare-tabs {
-  display: inline-flex;
-  flex-wrap: wrap;
-  padding: 4px;
-  border-radius: var(--radius-pill);
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.result-card {
+  padding: 14px;
+  border-radius: var(--radius-xl);
   background-color: var(--bg-dark-elevated);
   border: 1px solid var(--rule-dark);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.result-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 4px;
-}
-
-.compare-tab {
-  min-height: 44px;
-  padding: 10px 18px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink-on-dark-muted);
-  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 100ms var(--ease-out);
-}
-
-.compare-tab:active {
-  transform: scale(0.97);
-}
-
-.compare-tab.is-active {
-  background-color: var(--accent);
-  color: #FFFFFF;
-}
-
-.compare-stage {
-  position: relative;
-  width: 100%;
-  max-width: min(540px, calc(100svh - 150px));
-  margin-left: auto;
-  aspect-ratio: 1 / 1;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   overflow: hidden;
-  border: 1px solid var(--rule-dark);
   background-color: #090A0C;
-  box-shadow: 0 24px 56px -18px rgba(0, 0, 0, 0.55);
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: pan-y;
 }
 
-.compare-stage__img {
+.result-pair__shot {
+  position: relative;
+  padding: 0;
+  border: 0;
+  aspect-ratio: 1 / 1;
+  background-color: #090A0C;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.result-pair__shot img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-  pointer-events: none;
+  transition: transform 320ms var(--ease-apple);
 }
 
-.compare-stage__before-wrap {
-  position: absolute;
-  inset: 0;
-  clip-path: inset(0 50% 0 0);
-  will-change: clip-path;
+.result-pair__shot:active img {
+  transform: scale(0.985);
 }
 
-.compare-stage__tag {
+.result-pair__tag {
   position: absolute;
-  top: 16px;
-  z-index: 3;
-  padding: 5px 12px;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  padding: 4px 9px;
   border-radius: var(--radius-pill);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: #FFFFFF;
   pointer-events: none;
 }
 
-.compare-stage__tag--before {
-  left: 16px;
-  background-color: var(--accent);
-}
-
-.compare-stage__tag--after {
-  right: 16px;
+.result-pair__tag--before {
   background-color: rgba(17, 19, 22, 0.84);
   border: 1px solid rgba(255, 255, 255, 0.22);
 }
 
-.compare-stage__divider {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 2px;
-  transform: translate3d(0, 0, 0);
+.result-pair__tag--after {
   background-color: var(--accent);
-  box-shadow: 0 0 14px rgba(200, 30, 43, 0.78);
-  z-index: 4;
-  pointer-events: none;
-  will-change: transform;
 }
 
-.compare-stage__handle {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background-color: var(--accent);
-  border: 2px solid #FFFFFF;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.52);
-  color: #FFFFFF;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: auto;
-  touch-action: pan-y;
+.result-card__meta {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 2px 4px 4px;
 }
 
-.compare-stage__range {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  border: 0;
-  pointer-events: none;
+.result-card__num {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  flex-shrink: 0;
 }
 
-.compare-stage:has(.compare-stage__range:focus-visible) {
-  outline: 2px solid var(--accent);
-  outline-offset: 4px;
+.result-card__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink-on-dark);
 }
 
 /* Section 3: Symptoms Apple-Style Elevated Tiles */
@@ -1707,15 +1617,6 @@ button {
     transform: scaleX(1);
   }
 
-  .compare-stage {
-    cursor: ew-resize;
-  }
-
-  .compare-tab:not(.is-active):hover {
-    color: var(--ink-on-dark);
-    background-color: rgba(255, 255, 255, 0.06);
-  }
-
   .process-video-tab:not(.is-active):hover,
   .visit-media__tab:not(.is-active):hover {
     color: var(--ink);
@@ -1745,6 +1646,7 @@ button {
     background-color: rgba(17, 19, 22, 0.06);
   }
 
+  .result-pair__shot:hover img,
   .bento-item:hover img,
   .visit-map:hover img {
     transform: scale(1.03);
@@ -1763,16 +1665,16 @@ button {
     display: none;
   }
 
-  .compare-layout,
+  .results-grid {
+    grid-template-columns: 1fr;
+    max-width: 540px;
+    margin-inline: auto;
+  }
+
   .process-stage,
   .visit-layout {
     grid-template-columns: 1fr;
     gap: 28px;
-  }
-
-  .compare-stage {
-    margin-inline: auto;
-    max-width: min(460px, 100%, calc(100svh - 320px));
   }
 
   .symptoms-grid {
@@ -1811,13 +1713,24 @@ button {
   }
 
   .hero-3d {
-    height: 280svh;
+    height: 230svh;
   }
 
   .hero-3d__beat--side {
     justify-content: flex-end;
     align-items: center;
     padding-bottom: 12px;
+  }
+
+  .hero-3d__copy-card,
+  .hero-3d__specs {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: rgba(17, 19, 22, 0.92);
+  }
+
+  .hero-3d.is-light .hero-3d__copy-card {
+    background-color: rgba(244, 243, 239, 0.94);
   }
 
   .hero-3d__copy-card {
@@ -1915,31 +1828,18 @@ button {
     align-items: baseline;
   }
 
-  .compare-layout {
-    gap: 16px;
-  }
-
-  .compare-layout__side .section__title {
-    margin-bottom: 8px;
-    font-size: 28px;
-  }
-
-  .compare-story__phase {
-    font-size: 16px;
-  }
-
-  .compare-story__bar {
-    margin: 10px 0 8px;
-  }
-
-  .compare-layout__hint {
-    margin-bottom: 12px;
-    font-size: 13px;
-  }
-
-  .compare-stage {
+  .result-card {
+    padding: 12px;
     border-radius: var(--radius-lg);
-    max-width: min(360px, 100%, calc(100svh - 365px));
+    gap: 12px;
+  }
+
+  .result-pair {
+    border-radius: var(--radius-md);
+  }
+
+  .result-card__title {
+    font-size: 14px;
   }
 
   .symptom-tile {
@@ -2068,11 +1968,6 @@ button {
 }
 
 @media (max-width: 420px) {
-  .compare-tab {
-    padding: 8px 10px;
-    font-size: 12px;
-  }
-
   .process-video-tab {
     padding: 10px 12px;
     font-size: 13px;
@@ -2791,6 +2686,7 @@ input[type="date"].booking-input::-webkit-date-and-time-value {
   .booking-modal__panel {
     max-width: 100%;
     max-height: 92svh;
+    max-height: 92dvh;
     padding: 24px 16px calc(24px + env(safe-area-inset-bottom, 0px));
     border-radius: 24px 24px 0 0;
     transform: translateY(24px);

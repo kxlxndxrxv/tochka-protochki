@@ -210,103 +210,131 @@
 
     <section class="section compare-section band--dark" id="before-after">
       <div class="wrap">
-        <div class="compare-layout">
-          <div class="compare-layout__side">
-            <h2 class="section__title">Было — стало.</h2>
+        <header class="results__head">
+          <h2 class="section__title section__title--center results__title">Реальный результат.</h2>
+          <p class="results__subtitle">
+            Живые фото дисков клиентов до и после проточки на станке — без 3D и ретуши. Нажмите на любое фото, чтобы рассмотреть ближе.
+          </p>
+        </header>
 
-            <div class="compare-story__phases" id="comparePhases">
-              <p class="compare-story__phase is-active" data-phase="before">
-                Ржавчина, буртик и глубокие борозды.
-              </p>
-              <p class="compare-story__phase" data-phase="after">
-                Чистая плоскость за один установ.
-              </p>
-            </div>
-
-            <div class="compare-story__bar" aria-hidden="true">
-              <span class="compare-story__bar-fill" id="compareStoryFill"></span>
-            </div>
-
-            <p class="compare-layout__hint">
-              Потяните разделитель на диске, чтобы сравнить до и после.
-            </p>
-
-              <div class="compare-tabs" role="tablist" aria-label="Выбор комплекта сравнения">
-                <button
-                  class="compare-tab"
-                  type="button"
-                  role="tab"
-                  aria-selected="false"
-                  data-pair="1"
-                >
-                  Комплект 1
-                </button>
-                <button
-                  class="compare-tab"
-                  type="button"
-                  role="tab"
-                  aria-selected="false"
-                  data-pair="2"
-                >
-                  Комплект 2
-                </button>
-                <button
-                  class="compare-tab is-active"
-                  type="button"
-                  role="tab"
-                  aria-selected="true"
-                  data-pair="3"
-                >
-                  Комплект 3
-                </button>
-              </div>
-            </div>
-
-            <div class="compare-stage" id="compareStage">
-              <img
-                class="compare-stage__img"
-                id="compareAfterImg"
-                src="img/compare-3-after.jpg"
-                alt="Комплект 3: вентилируемый диск после проточки"
-                width="640"
-                height="640"
-                loading="lazy"
+        <div class="results-grid">
+          <article class="result-card">
+            <div class="result-pair">
+              <button
+                class="result-pair__shot"
+                type="button"
+                data-single-full="img/compare-3-before.jpg"
+                aria-label="Открыть фото до проточки: комплект 1"
               >
-              <div class="compare-stage__before-wrap" id="compareBeforeWrap">
                 <img
-                  class="compare-stage__img"
-                  id="compareBeforeImg"
                   src="img/compare-3-before.jpg"
-                  alt="Комплект 3: вентилируемый диск до проточки"
+                  alt="Комплект 1: вентилируемый диск со следами ржавчины до проточки"
                   width="640"
                   height="640"
                   loading="lazy"
                 >
-              </div>
-
-              <span class="compare-stage__tag compare-stage__tag--before mono">ДО</span>
-              <span class="compare-stage__tag compare-stage__tag--after mono">ПОСЛЕ</span>
-
-              <div class="compare-stage__divider" id="compareDivider" aria-hidden="true">
-                <span class="compare-stage__handle">
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="m8 9-4 3 4 3"/>
-                    <path d="m16 9 4 3-4 3"/>
-                  </svg>
-                </span>
-              </div>
-
-              <input
-                class="compare-stage__range"
-                id="compareRange"
-                type="range"
-                min="0"
-                max="100"
-                value="50"
-                aria-label="Сравнение состояния диска до и после проточки"
+                <span class="result-pair__tag result-pair__tag--before mono">ДО</span>
+              </button>
+              <button
+                class="result-pair__shot"
+                type="button"
+                data-single-full="img/compare-3-after.jpg"
+                aria-label="Открыть фото после проточки: комплект 1"
               >
+                <img
+                  src="img/compare-3-after.jpg"
+                  alt="Комплект 1: вентилируемый диск после чистовой проточки"
+                  width="640"
+                  height="640"
+                  loading="lazy"
+                >
+                <span class="result-pair__tag result-pair__tag--after mono">ПОСЛЕ</span>
+              </button>
             </div>
-          </div>
+            <div class="result-card__meta">
+              <span class="result-card__num mono">01</span>
+              <p class="result-card__title">Сильная ржавчина → зеркало</p>
+            </div>
+          </article>
+
+          <article class="result-card">
+            <div class="result-pair">
+              <button
+                class="result-pair__shot"
+                type="button"
+                data-single-full="img/compare-1-before.jpg"
+                aria-label="Открыть фото до проточки: комплект 2"
+              >
+                <img
+                  src="img/compare-1-before.jpg"
+                  alt="Комплект 2: тормозной диск с выработкой и буртиком до проточки"
+                  width="640"
+                  height="640"
+                  loading="lazy"
+                >
+                <span class="result-pair__tag result-pair__tag--before mono">ДО</span>
+              </button>
+              <button
+                class="result-pair__shot"
+                type="button"
+                data-single-full="img/compare-1-after.jpg"
+                aria-label="Открыть фото после проточки: комплект 2"
+              >
+                <img
+                  src="img/compare-1-after.jpg"
+                  alt="Комплект 2: чистая рабочая плоскость после проточки"
+                  width="640"
+                  height="640"
+                  loading="lazy"
+                >
+                <span class="result-pair__tag result-pair__tag--after mono">ПОСЛЕ</span>
+              </button>
+            </div>
+            <div class="result-card__meta">
+              <span class="result-card__num mono">02</span>
+              <p class="result-card__title">Выработка и буртик → чистая плоскость</p>
+            </div>
+          </article>
+
+          <article class="result-card">
+            <div class="result-pair">
+              <button
+                class="result-pair__shot"
+                type="button"
+                data-single-full="img/compare-2-before.jpg"
+                aria-label="Открыть фото до проточки: комплект 3"
+              >
+                <img
+                  src="img/compare-2-before.jpg"
+                  alt="Комплект 3: тормозной диск с глубокой коррозией до проточки"
+                  width="640"
+                  height="640"
+                  loading="lazy"
+                >
+                <span class="result-pair__tag result-pair__tag--before mono">ДО</span>
+              </button>
+              <button
+                class="result-pair__shot"
+                type="button"
+                data-single-full="img/compare-2-after.jpg"
+                aria-label="Открыть фото после проточки: комплект 3"
+              >
+                <img
+                  src="img/compare-2-after.jpg"
+                  alt="Комплект 3: ровная рабочая поверхность после проточки"
+                  width="640"
+                  height="640"
+                  loading="lazy"
+                >
+                <span class="result-pair__tag result-pair__tag--after mono">ПОСЛЕ</span>
+              </button>
+            </div>
+            <div class="result-card__meta">
+              <span class="result-card__num mono">03</span>
+              <p class="result-card__title">Глубокая коррозия → ровный проход</p>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
 
@@ -620,7 +648,7 @@
               <div class="visit-media__pane" id="visitYandexPane">
                 <iframe
                   class="visit-yandex-frame"
-                  src="https://yandex.ru/map-widget/v1/org/174422663316/?ll=38.755942%2C55.078916&z=16"
+                  data-src="https://yandex.ru/map-widget/v1/org/174422663316/?ll=38.755942%2C55.078916&z=16"
                   title="Точка Проточки на Яндекс Картах"
                   loading="lazy"
                   allowfullscreen

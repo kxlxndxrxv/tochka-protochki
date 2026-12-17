@@ -25,8 +25,8 @@ function makePrng(seed = 157) {
   };
 }
 
-function createDiscTextures() {
-  const size = 1024;
+function createDiscTextures(size = 1024) {
+  const scale = size / 1024;
   const cx = size / 2;
   const cy = size / 2;
   const maxR = size / 2;
@@ -63,36 +63,36 @@ function createDiscTextures() {
 
   // Fine concentric CNC lathe grooves on mirror surface + rough variations
   const innerPx = (R_IN / R_OUT) * maxR * 0.92;
-  for (let r = innerPx; r < maxR; r += 1.35) {
-    const band = Math.sin(r * 0.52) * 0.5 + 0.5;
+  for (let r = innerPx; r < maxR; r += 1.35 * scale) {
+    const band = Math.sin((r / scale) * 0.52) * 0.5 + 0.5;
     const tone = Math.round(206 + band * 30 + (rand() - 0.5) * 12);
     mirrorCtx.strokeStyle = `rgb(${tone}, ${tone + 3}, ${tone + 7})`;
-    mirrorCtx.lineWidth = 1.2;
+    mirrorCtx.lineWidth = Math.max(0.8, 1.2 * scale);
     mirrorCtx.beginPath();
     mirrorCtx.arc(cx, cy, r, 0, Math.PI * 2);
     mirrorCtx.stroke();
 
     const rVal = Math.round(32 + band * 20 + rand() * 12);
     roughMirrorCtx.strokeStyle = `rgb(${rVal}, ${rVal}, ${rVal})`;
-    roughMirrorCtx.lineWidth = 1.2;
+    roughMirrorCtx.lineWidth = Math.max(0.8, 1.2 * scale);
     roughMirrorCtx.beginPath();
     roughMirrorCtx.arc(cx, cy, r, 0, Math.PI * 2);
     roughMirrorCtx.stroke();
   }
 
   // Sharp concentric wear scoring + matte oxidation bands on worn rotor
-  for (let r = innerPx; r < maxR; r += 2.2) {
+  for (let r = innerPx; r < maxR; r += 2.2 * scale) {
     const deep = rand() > 0.7;
     const base = deep ? 42 + rand() * 20 : 72 + rand() * 26;
     rustCtx.strokeStyle = `rgba(${Math.round(base + 14)}, ${Math.round(base + 4)}, ${Math.round(base - 4)}, ${deep ? 0.82 : 0.45})`;
-    rustCtx.lineWidth = deep ? 2.2 : 1.1;
+    rustCtx.lineWidth = Math.max(0.8, (deep ? 2.2 : 1.1) * scale);
     rustCtx.beginPath();
     rustCtx.arc(cx, cy, r, 0, Math.PI * 2);
     rustCtx.stroke();
 
     const bVal = deep ? 48 : 156;
     bumpCtx.strokeStyle = `rgba(${bVal}, ${bVal}, ${bVal}, 0.52)`;
-    bumpCtx.lineWidth = deep ? 2.2 : 1.0;
+    bumpCtx.lineWidth = Math.max(0.8, (deep ? 2.2 : 1.0) * scale);
     bumpCtx.beginPath();
     bumpCtx.arc(cx, cy, r, 0, Math.PI * 2);
     bumpCtx.stroke();
@@ -117,13 +117,15 @@ function createDiscTextures() {
   rustCtx.fill();
 
   // Crisp mottled matte corrosion grit & heat spots (avoid blurry airbrush blobs)
-  for (let i = 0; i < 1800; i += 1) {
+  const gritCount = Math.round(1800 * scale);
+  const bumpDot = Math.max(2, Math.round(4 * scale));
+  for (let i = 0; i < gritCount; i += 1) {
     const angle = rand() * Math.PI * 2;
     const rad = innerPx + rand() * (maxR - innerPx);
     const x = cx + Math.cos(angle) * rad;
     const y = cy + Math.sin(angle) * rad;
-    const w = 3 + rand() * 14;
-    const h = 2 + rand() * 7;
+    const w = (3 + rand() * 14) * scale;
+    const h = (2 + rand() * 7) * scale;
     const kind = rand();
     rustCtx.save();
     rustCtx.translate(x, y);
@@ -140,7 +142,7 @@ function createDiscTextures() {
 
     const bh = rand() > 0.5 ? 182 : 76;
     bumpCtx.fillStyle = `rgba(${bh}, ${bh}, ${bh}, 0.24)`;
-    bumpCtx.fillRect(x - 2, y - 2, 4, 4);
+    bumpCtx.fillRect(x - bumpDot * 0.5, y - bumpDot * 0.5, bumpDot, bumpDot);
   }
 
   const toTexture = (canvas, isColor = false) => {
@@ -282,7 +284,7 @@ totalEmissiveRadiance += vec3(0.96, 0.36, 0.20) * cutEdgeGlow * 0.72;`
   return mat;
 }
 
-function buildBrakeRotor(textures, uniforms) {
+function buildBrakeRotor(textures, uniforms, radialSegments = 128) {
   const rotorGroup = new THREE.Group();
   const faceMat = createFrictionMaterial(textures, uniforms);
 
@@ -321,7 +323,7 @@ function buildBrakeRotor(textures, uniforms) {
   });
 
   // Front & back friction plates
-  const plateGeo = new THREE.RingGeometry(R_IN, R_OUT, 128, 6);
+  const plateGeo = new THREE.RingGeometry(R_IN, R_OUT, radialSegments, 6);
   const frontFace = new THREE.Mesh(plateGeo, faceMat);
   frontFace.position.z = HALF_Z;
   rotorGroup.add(frontFace);
@@ -332,7 +334,7 @@ function buildBrakeRotor(textures, uniforms) {
   rotorGroup.add(backFace);
 
   // Outer circumferential rims for both plates
-  const rimGeo = new THREE.CylinderGeometry(R_OUT, R_OUT, PLATE_THICK, 128, 1, true);
+  const rimGeo = new THREE.CylinderGeometry(R_OUT, R_OUT, PLATE_THICK, radialSegments, 1, true);
   rimGeo.rotateX(Math.PI / 2);
 
   const frontOuterRim = new THREE.Mesh(rimGeo, rimMat);
@@ -344,7 +346,7 @@ function buildBrakeRotor(textures, uniforms) {
   rotorGroup.add(backOuterRim);
 
   // Inner plate caps facing cooling gap
-  const backInnerPlaneGeo = new THREE.RingGeometry(R_IN, R_OUT, 96, 1);
+  const backInnerPlaneGeo = new THREE.RingGeometry(R_IN, R_OUT, Math.round(radialSegments * 0.75), 1);
   const frontVentWall = new THREE.Mesh(backInnerPlaneGeo, innerVentMat);
   frontVentWall.position.z = PLATE_GAP * 0.5;
   frontVentWall.rotation.y = Math.PI;
@@ -355,7 +357,7 @@ function buildBrakeRotor(textures, uniforms) {
   rotorGroup.add(backVentWall);
 
   // Outer subtle chamfers (torus rings catching edge highlights)
-  const bevelGeo = new THREE.TorusGeometry(R_OUT - 0.008, 0.011, 10, 128);
+  const bevelGeo = new THREE.TorusGeometry(R_OUT - 0.008, 0.011, 10, radialSegments);
   const frontBevel = new THREE.Mesh(bevelGeo, rimMat);
   frontBevel.position.z = HALF_Z - 0.006;
   rotorGroup.add(frontBevel);
@@ -589,7 +591,8 @@ function initHero3D() {
   crimsonRim.position.set(2.4, -2.8, 2.2);
   scene.add(crimsonRim);
 
-  const textures = createDiscTextures();
+  const isMobileInit = window.innerWidth < 768;
+  const textures = createDiscTextures(isMobileInit ? 512 : 1024);
   const discUniforms = {
     uCutRadius: { value: 1.08 },
     uCutGlow: { value: 0.0 },
@@ -599,7 +602,7 @@ function initHero3D() {
 
   // Wrapper hierarchy: stageGroup moves/tilts with scroll & mouse; rotorGroup spins around Z
   const stageGroup = new THREE.Group();
-  const rotorGroup = buildBrakeRotor(textures, discUniforms);
+  const rotorGroup = buildBrakeRotor(textures, discUniforms, isMobileInit ? 64 : 128);
   const cuttersGroup = buildDualCutters();
   cuttersGroup.visible = false;
 
@@ -613,7 +616,7 @@ function initHero3D() {
     const rect = canvas.getBoundingClientRect();
     width = Math.max(1, Math.round(rect.width));
     height = Math.max(1, Math.round(rect.height));
-    const maxDpr = width < 768 ? 1.5 : 2;
+    const maxDpr = width < 768 ? 1.25 : 2;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
@@ -648,6 +651,7 @@ function initHero3D() {
   let spinAngle = 0;
   let lastTime = performance.now();
   let isHeroVisible = true;
+  let isTabVisible = !document.hidden;
   let rafId = 0;
 
   const computeScrollProgress = () => {
@@ -692,7 +696,7 @@ function initHero3D() {
   };
 
   const renderFrame = (now) => {
-    if (!isHeroVisible) {
+    if (!isHeroVisible || !isTabVisible) {
       rafId = 0;
       return;
     }
@@ -797,11 +801,18 @@ function initHero3D() {
   };
 
   const startLoop = () => {
-    if (!rafId && isHeroVisible) {
+    if (!rafId && isHeroVisible && isTabVisible) {
       lastTime = performance.now();
       rafId = window.requestAnimationFrame(renderFrame);
     }
   };
+
+  document.addEventListener('visibilitychange', () => {
+    isTabVisible = !document.hidden;
+    if (isTabVisible) {
+      startLoop();
+    }
+  });
 
   computeScrollProgress();
   smoothProgress = targetProgress;

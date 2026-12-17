@@ -704,12 +704,13 @@ function initHero3D() {
     const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
     lastTime = now;
 
-    smoothProgress += (targetProgress - smoothProgress) * Math.min(1, dt * 8.5);
+    const isMobile = width < 768;
+    const progressDamping = isMobile ? 4.8 : 8.5;
+    smoothProgress += (targetProgress - smoothProgress) * Math.min(1, dt * progressDamping);
     smoothPointerX += (pointerX - smoothPointerX) * Math.min(1, dt * 5.0);
     smoothPointerY += (pointerY - smoothPointerY) * Math.min(1, dt * 5.0);
 
     const p = smoothProgress;
-    const isMobile = width < 768;
     const parallaxScale = 1 - smoothstep(0.18, 0.35, p) * 0.7;
 
     syncDomBeat(p);

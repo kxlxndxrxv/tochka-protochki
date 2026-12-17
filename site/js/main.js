@@ -81,11 +81,6 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   };
 
-  setupVideoPlayer({
-    videoEl: document.getElementById('heroVideo'),
-    toggleEl: document.getElementById('heroVideoToggle'),
-  });
-
   // Process machine video player with angle switcher
   const processVideo = document.getElementById('processVideo');
   const processVideoController = setupVideoPlayer({
@@ -226,13 +221,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (compareStage && compareBeforeWrap && compareDivider && compareRange) {
     let currentPct = 50;
-    let manualOverride = false;
     let activePointerId = null;
     let gestureMode = 'idle'; // 'idle' | 'pending' | 'drag' | 'scroll'
     let startX = 0;
     let startY = 0;
     let startedOnHandle = false;
-    let rafPending = false;
 
     const applyComparePosition = (pct) => {
       currentPct = Math.min(100, Math.max(0, Number(pct)));
@@ -258,41 +251,11 @@ document.addEventListener('DOMContentLoaded', () => {
       applyComparePosition(clamped);
     };
 
-    const syncScrollStory = () => {
-      rafPending = false;
-      if (prefersReducedMotion || !compareStory || gestureMode === 'drag') return;
-
-      const rect = compareStory.getBoundingClientRect();
-      const scrollable = rect.height - window.innerHeight;
-      if (scrollable <= 40) return;
-
-      const progress = Math.min(1, Math.max(0, -rect.top / scrollable));
-      if (progress <= 0.01 || progress >= 0.99) {
-        manualOverride = false;
-      }
-      if (manualOverride) return;
-
-      const pct = 86 - progress * 72;
-      compareRange.value = String(Math.round(pct));
-      applyComparePosition(pct);
-    };
-
-    const requestScrollStorySync = () => {
-      if (rafPending) return;
-      rafPending = true;
-      window.requestAnimationFrame(syncScrollStory);
-    };
-
-    applyComparePosition(prefersReducedMotion ? 50 : 86);
-    if (!prefersReducedMotion) {
-      syncScrollStory();
-      window.addEventListener('scroll', requestScrollStorySync, { passive: true });
-    }
+    applyComparePosition(50);
     window.addEventListener(
       'resize',
       () => {
         applyComparePosition(currentPct);
-        requestScrollStorySync();
       },
       { passive: true }
     );
@@ -304,7 +267,6 @@ document.addEventListener('DOMContentLoaded', () => {
       activePointerId = e.pointerId;
       if (e.pointerType === 'mouse') {
         gestureMode = 'drag';
-        manualOverride = true;
         document.body.classList.add('is-dragging');
         compareStage.setPointerCapture?.(e.pointerId);
         updateFromClientX(e.clientX);
@@ -334,7 +296,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!horizontalCommit) return;
 
         gestureMode = 'drag';
-        manualOverride = true;
         document.body.classList.add('is-dragging');
         compareStage.setPointerCapture?.(e.pointerId);
       }
@@ -360,7 +321,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // Keyboard & accessibility fallback
     compareRange.addEventListener('input', (e) => {
       if (gestureMode === 'drag') return;
-      manualOverride = true;
       applyComparePosition(e.target.value);
     });
 

@@ -43,7 +43,7 @@
 <body>
   <a class="skip-link" href="#main">Перейти к содержанию</a>
 
-  <header class="nav-bar" id="top">
+  <header class="nav-bar is-dark" id="top">
     <div class="wrap nav-bar__inner">
       <a class="brand" href="#hero" aria-label="Точка Проточки — в начало">
         <img class="brand__mark" src="img/icon-logo.png" alt="" width="30" height="30">
@@ -101,111 +101,135 @@
   </header>
 
   <main id="main">
-    <section class="section hero" id="hero">
-      <div class="wrap">
-        <header class="hero__header">
-          <p class="hero__location">г. Коломна · проспект Кирова, 58г, бокс № 157</p>
-          <h1 class="hero__title">Проточка тормозных дисков и&nbsp;барабанов.</h1>
-          <p class="hero__lead">
-            <strong>Ровно. Как с завода.</strong> Выравниваем рабочую поверхность уже снятых деталей на токарном станке — по записи, можно подождать на месте.
-          </p>
+    <section class="hero-3d" id="hero" aria-label="3D-презентация проточки тормозного диска">
+      <div class="hero-3d__sticky">
+        <div class="hero-3d__bg-layer" aria-hidden="true">
+          <p class="hero-3d__bg-word hero-3d__bg-word--wide is-active" data-bg-beat="0">ТОЧКА<br>ПРОТОЧКИ</p>
+          <p class="hero-3d__bg-word" data-bg-beat="1">РЖАВЧИНА</p>
+          <p class="hero-3d__bg-word" data-bg-beat="2">ПРОТОЧКА</p>
+          <p class="hero-3d__bg-word hero-3d__bg-word--wide" data-bg-beat="3">ДО 430 ММ</p>
+        </div>
 
-          <div class="hero__actions">
-            <button class="btn btn--primary btn--lg" type="button" data-open-booking>Записаться</button>
-            <a class="link-chevron" href="#prices">
-              <span>Цены от 1 000 ₽</span>
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="m9 18 6-6-6-6"/>
-              </svg>
-            </a>
-          </div>
-        </header>
+        <canvas class="hero-3d__canvas" id="hero3dCanvas" aria-hidden="true"></canvas>
 
-        <div class="hero__showcase">
-          <div class="hero__frame" id="heroFrame" data-video-player>
-            <video
-              class="hero__video"
-              id="heroVideo"
-              autoplay
-              muted
-              loop
-              playsinline
-              preload="metadata"
-              poster="img/hero-dual-poster.jpg"
-              aria-label="Видео двусторонней проточки тормозного диска на станке"
-            >
-              <source src="video/lathe-dual-cut.mp4" type="video/mp4">
-            </video>
-            <button
-              class="video-toggle"
-              id="heroVideoToggle"
-              type="button"
-              aria-label="Пауза видео"
-              aria-pressed="false"
-              data-video-toggle
-            >
-              <svg class="icon-pause" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="6" y="4" width="4" height="16"/>
-                <rect x="14" y="4" width="4" height="16"/>
-              </svg>
-              <svg class="icon-play" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
-                <polygon points="6 4 20 12 6 20 6 4"/>
-              </svg>
-            </button>
-          </div>
+        <div class="hero-3d__fallback" aria-hidden="true">
+          <img
+            src="img/gallery-12.jpg"
+            alt="Пара свежепроточенных перфорированных тормозных дисков"
+            width="1400"
+            height="1050"
+          >
+        </div>
 
-          <div class="hero__showcase-side">
-            <div class="hero__showcase-photo">
-              <img
-                src="img/gallery-12.jpg"
-                alt="Пара свежепроточенных перфорированных тормозных дисков"
-                width="1400"
-                height="1050"
-              >
+        <div class="wrap hero-3d__ui">
+          <div class="hero-3d__beat hero-3d__beat--intro is-active" data-beat="0">
+            <div class="hero-3d__top">
+              <p class="hero-3d__eyebrow">г. Коломна · проспект Кирова, 58г, бокс № 157</p>
+              <h1 class="hero-3d__title">Проточка тормозных дисков и&nbsp;барабанов.</h1>
             </div>
-
-            <dl class="hero__specs">
-              <div class="hero__spec">
-                <dt>Проточка дисков</dt>
-                <dd class="mono">от 1 000 ₽ / шт</dd>
+            <div class="hero-3d__bottom">
+              <p class="hero-3d__lead">
+                Выравниваем уже снятые детали на токарном станке — по записи, можно подождать на месте.
+              </p>
+              <div class="hero-3d__actions">
+                <button class="btn btn--primary btn--lg" type="button" data-open-booking>Записаться</button>
+                <a class="link-chevron" href="#prices">
+                  <span>Цены от 1 000 ₽</span>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m9 18 6-6-6-6"/>
+                  </svg>
+                </a>
               </div>
-              <div class="hero__spec">
-                <dt>Диски и барабаны</dt>
-                <dd class="mono">до 430 / 350 мм</dd>
-              </div>
-              <div class="hero__spec">
-                <dt>По записи</dt>
-                <dd>Ожидание на месте</dd>
-              </div>
-            </dl>
+              <p class="hero-3d__scroll-cue" aria-hidden="true">
+                <span>Листайте вниз</span>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m6 9 6 6 6-6"/>
+                </svg>
+              </p>
+            </div>
           </div>
+
+          <div class="hero-3d__beat hero-3d__beat--side" data-beat="1">
+            <div class="hero-3d__copy-card">
+              <p class="hero-3d__eyebrow mono">01 / ПРОБЛЕМА</p>
+              <h2 class="hero-3d__heading">Биение и&nbsp;ржавчина.</h2>
+              <p class="hero-3d__text">
+                Коррозия, глубокие борозды и буртик по краю вызывают вибрацию руля, скрип и неравномерный износ колодок.
+              </p>
+            </div>
+          </div>
+
+          <div class="hero-3d__beat hero-3d__beat--side" data-beat="2">
+            <div class="hero-3d__copy-card">
+              <p class="hero-3d__eyebrow mono">02 / ПРОТОЧКА</p>
+              <h2 class="hero-3d__heading">Точность за один установ.</h2>
+              <p class="hero-3d__text">
+                Два резца одновременно снимают ржавый слой с обеих сторон диска и выводят рабочую плоскость до заводской геометрии.
+              </p>
+            </div>
+          </div>
+
+          <div class="hero-3d__beat hero-3d__beat--final" data-beat="3">
+            <div class="hero-3d__top">
+              <p class="hero-3d__eyebrow mono">03 / РЕЗУЛЬТАТ</p>
+              <h2 class="hero-3d__heading hero-3d__heading--lg">Ровно. Как с&nbsp;завода.</h2>
+            </div>
+            <div class="hero-3d__bottom">
+              <dl class="hero-3d__specs">
+                <div class="hero-3d__spec">
+                  <dt>Проточка дисков</dt>
+                  <dd class="mono">от 1 000 ₽ / шт</dd>
+                </div>
+                <div class="hero-3d__spec">
+                  <dt>Диски и барабаны</dt>
+                  <dd class="mono">до 430 / 350 мм</dd>
+                </div>
+                <div class="hero-3d__spec">
+                  <dt>По записи</dt>
+                  <dd>Ожидание на месте</dd>
+                </div>
+              </dl>
+              <div class="hero-3d__actions">
+                <button class="btn btn--primary btn--lg" type="button" data-open-booking>Записаться</button>
+                <a class="link-chevron" href="#before-after">
+                  <span>Смотреть реальные работы</span>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m9 18 6-6-6-6"/>
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-3d__progress" aria-hidden="true">
+          <span class="hero-3d__progress-fill" id="hero3dProgress"></span>
         </div>
       </div>
     </section>
 
-    <section class="compare-story band--dark" id="before-after">
-      <div class="compare-story__sticky">
-        <div class="wrap">
-          <div class="compare-layout">
-            <div class="compare-layout__side">
-              <h2 class="section__title">Было — стало.</h2>
+    <section class="section compare-section band--dark" id="before-after">
+      <div class="wrap">
+        <div class="compare-layout">
+          <div class="compare-layout__side">
+            <h2 class="section__title">Было — стало.</h2>
 
-              <div class="compare-story__phases" id="comparePhases">
-                <p class="compare-story__phase is-active" data-phase="before">
-                  Ржавчина, буртик и глубокие борозды.
-                </p>
-                <p class="compare-story__phase" data-phase="after">
-                  Чистая плоскость за один установ.
-                </p>
-              </div>
-
-              <div class="compare-story__bar" aria-hidden="true">
-                <span class="compare-story__bar-fill" id="compareStoryFill"></span>
-              </div>
-
-              <p class="compare-layout__hint">
-                Листайте страницу или потяните разделитель на диске вручную.
+            <div class="compare-story__phases" id="comparePhases">
+              <p class="compare-story__phase is-active" data-phase="before">
+                Ржавчина, буртик и глубокие борозды.
               </p>
+              <p class="compare-story__phase" data-phase="after">
+                Чистая плоскость за один установ.
+              </p>
+            </div>
+
+            <div class="compare-story__bar" aria-hidden="true">
+              <span class="compare-story__bar-fill" id="compareStoryFill"></span>
+            </div>
+
+            <p class="compare-layout__hint">
+              Потяните разделитель на диске, чтобы сравнить до и после.
+            </p>
 
               <div class="compare-tabs" role="tablist" aria-label="Выбор комплекта сравнения">
                 <button
@@ -283,7 +307,6 @@
               >
             </div>
           </div>
-        </div>
       </div>
     </section>
 
@@ -407,6 +430,18 @@
                 data-video-label="Видео работы токарного станка: общий план"
               >
                 Общий план
+              </button>
+              <button
+                class="process-video-tab"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-video-src="video/lathe-dual-cut.mp4"
+                data-video-poster="img/hero-dual-poster.jpg"
+                data-video-crop="center"
+                data-video-label="Видео двусторонней проточки тормозного диска на станке"
+              >
+                Двусторонняя
               </button>
             </div>
 
@@ -892,5 +927,6 @@
   </div>
 
   <script src="js/main.js" defer></script>
+  <script type="module" src="js/hero-3d.js"></script>
 </body>
 </html>

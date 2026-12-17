@@ -1853,24 +1853,27 @@ button {
   }
 
   .price-tier {
-    padding: 18px 20px;
+    padding: 16px 18px;
     flex-direction: row;
     align-items: center;
+    justify-content: space-between;
     gap: 12px;
   }
 
   .price-tier__name {
     font-size: 15px;
+    flex: 1;
   }
 
   .price-tier__val {
-    font-size: 22px;
+    font-size: 21px;
     text-align: right;
   }
 
   .price-tier__unit {
     font-size: 12px;
     text-align: right;
+    white-space: nowrap;
   }
 
   .prices-media {
@@ -1890,20 +1893,21 @@ button {
 
   .process-video-tabs {
     width: 100%;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     align-self: stretch;
     flex-wrap: nowrap;
+    gap: 2px;
   }
 
   .process-video-tab {
+    flex: 0 1 auto;
     min-height: 40px;
-    padding: 8px 6px;
+    padding: 8px;
     font-size: 12px;
     text-align: center;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
   .process-video-frame {

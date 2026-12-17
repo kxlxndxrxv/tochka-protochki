@@ -720,11 +720,12 @@ function initHero3D() {
     const t12 = smoothstep(0.45, 0.57, p); // Beat 1 -> Beat 2 (Lathe Machining)
     const t23 = smoothstep(0.76, 0.87, p); // Beat 2 -> Beat 3 (Final Mirror)
 
-    // Camera distance
-    const distBase = isMobile ? 10.6 : 8.4;
-    const distZoom = isMobile ? 6.4 : 4.8;
-    const distCut = isMobile ? 9.8 : 6.7;
-    const distFinal = isMobile ? 10.0 : 8.2;
+    // Camera distance (aspect-aware on narrow portrait phones so rotor & cutters never clip)
+    const narrowScale = isMobile ? Math.max(1, 0.54 / Math.max(0.38, camera.aspect)) : 1;
+    const distBase = isMobile ? 10.8 * narrowScale : 8.4;
+    const distZoom = isMobile ? 7.0 * narrowScale : 4.8;
+    const distCut = isMobile ? 10.8 * narrowScale : 6.7;
+    const distFinal = isMobile ? 10.4 * narrowScale : 8.2;
 
     let camZ = lerp(distBase, distZoom, t01);
     camZ = lerp(camZ, distCut, t12);
@@ -733,7 +734,7 @@ function initHero3D() {
 
     // Stage X / Y offset (leaves room for text copy on desktop & mobile)
     const posX1 = isMobile ? 0.0 : 1.05;
-    const posX2 = isMobile ? -0.36 : 0.45;
+    const posX2 = isMobile ? -0.44 : 0.45;
     let stageX = lerp(0, posX1, t01);
     stageX = lerp(stageX, posX2, t12);
     stageX = lerp(stageX, 0, t23);

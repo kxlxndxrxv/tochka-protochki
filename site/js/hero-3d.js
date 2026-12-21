@@ -235,6 +235,7 @@ function createFrictionMaterial(textures, uniforms) {
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uCutRadius = uniforms.uCutRadius;
     shader.uniforms.uCutGlow = uniforms.uCutGlow;
+    shader.uniforms.uMirrorStrength = uniforms.uMirrorStrength;
     shader.uniforms.uMirrorMap = uniforms.uMirrorMap;
     shader.uniforms.uMirrorRoughMap = uniforms.uMirrorRoughMap;
 
@@ -249,6 +250,7 @@ function createFrictionMaterial(textures, uniforms) {
 varying vec2 vDiscXY;
 uniform float uCutRadius;
 uniform float uCutGlow;
+uniform float uMirrorStrength;
 uniform sampler2D uMirrorMap;
 uniform sampler2D uMirrorRoughMap;`
       )
@@ -256,7 +258,7 @@ uniform sampler2D uMirrorRoughMap;`
         '#include <map_fragment>',
         `#include <map_fragment>
 float discRNorm = length(vDiscXY) / ${R_OUT.toFixed(2)};
-float discCutMask = smoothstep(uCutRadius - 0.014, uCutRadius + 0.006, discRNorm);
+float discCutMask = smoothstep(uCutRadius - 0.014, uCutRadius + 0.006, discRNorm) * uMirrorStrength;
 vec2 discMirrorUv = vDiscXY / (${(R_OUT * 2).toFixed(2)}) + 0.5;
 vec4 mirrorTexel = texture2D(uMirrorMap, discMirrorUv);
 diffuseColor.rgb = mix(diffuseColor.rgb, mirrorTexel.rgb, discCutMask);`
@@ -528,17 +530,14 @@ function initHero3D() {
   const canvas = document.getElementById('hero3dCanvas');
   const navBar = document.getElementById('top');
   const progressBar = document.getElementById('hero3dProgress');
-  const beats = Array.from(document.querySelectorAll('.hero-3d__beat'));
-  const bgWords = Array.from(document.querySelectorAll('.hero-3d__bg-word'));
+  const phaseEl = document.getElementById('hero3dPhase');
+  const phaseTextEl = document.getElementById('hero3dPhaseText');
 
   if (!heroSection || !canvas) return;
 
   const setStaticFallback = () => {
     heroSection.classList.add('is-static-fallback');
-    heroSection.classList.remove('is-light');
     navBar?.classList.remove('is-dark');
-    beats.forEach((b, i) => b.classList.toggle('is-active', i === 0));
-    bgWords.forEach((w, i) => w.classList.toggle('is-active', i === 0));
   };
 
   if (prefersReducedMotion) {
@@ -596,6 +595,7 @@ function initHero3D() {
   const discUniforms = {
     uCutRadius: { value: 1.08 },
     uCutGlow: { value: 0.0 },
+    uMirrorStrength: { value: 1.0 },
     uMirrorMap: { value: textures.mirrorMap },
     uMirrorRoughMap: { value: textures.roughMirrorMap },
   };
@@ -645,49 +645,43 @@ function initHero3D() {
     );
   }
 
-  let targetProgress = 0;
-  let smoothProgress = 0;
-  let currentBeat = -1;
+  const LOOP_DURATION = 16.0; // seconds for full rust -> dual-cut -> mirror cycle
+  let cycleTime = 0;
+  let currentPhase = -1;
   let spinAngle = 0;
   let lastTime = performance.now();
   let isHeroVisible = true;
   let isTabVisible = !document.hidden;
   let rafId = 0;
 
-  const computeScrollProgress = () => {
+  const syncNavDark = () => {
     const rect = heroSection.getBoundingClientRect();
-    const scrollable = Math.max(1, rect.height - window.innerHeight);
-    targetProgress = clamp01(-rect.top / scrollable);
-
-    // Toggle dark nav while inside Hero sticky section (except light Beat 1)
     const insideHero = rect.top <= 16 && rect.bottom > 80;
-    const isLightBeat = smoothProgress >= 0.22 && smoothProgress < 0.50;
-    navBar?.classList.toggle('is-dark', insideHero && !isLightBeat);
+    navBar?.classList.toggle('is-dark', insideHero);
   };
 
-  window.addEventListener('scroll', computeScrollProgress, { passive: true });
+  window.addEventListener('scroll', syncNavDark, { passive: true });
 
-  const syncDomBeat = (p) => {
-    let beatIdx = 0;
-    if (p >= 0.22 && p < 0.50) beatIdx = 1;
-    else if (p >= 0.50 && p < 0.80) beatIdx = 2;
-    else if (p >= 0.80) beatIdx = 3;
+  const PHASE_LABELS = [
+    'Ржавчина и выработка',
+    'Двусторонняя проточка',
+    'Зеркальная плоскость',
+  ];
 
-    const isLight = beatIdx === 1;
-    heroSection.classList.toggle('is-light', isLight);
+  const syncPhaseUI = (p) => {
+    let phaseIdx = 0;
+    if (p >= 0.22 && p < 0.70) phaseIdx = 1;
+    else if (p >= 0.70 && p < 0.94) phaseIdx = 2;
 
-    const rect = heroSection.getBoundingClientRect();
-    const insideHero = rect.top <= 16 && rect.bottom > 80;
-    navBar?.classList.toggle('is-dark', insideHero && !isLight);
-
-    if (beatIdx !== currentBeat) {
-      currentBeat = beatIdx;
-      beats.forEach((el, idx) => {
-        el.classList.toggle('is-active', idx === beatIdx);
-      });
-      bgWords.forEach((el, idx) => {
-        el.classList.toggle('is-active', idx === beatIdx);
-      });
+    if (phaseIdx !== currentPhase) {
+      currentPhase = phaseIdx;
+      if (phaseTextEl) {
+        phaseTextEl.textContent = PHASE_LABELS[phaseIdx];
+      }
+      if (phaseEl) {
+        phaseEl.classList.toggle('is-cutting', phaseIdx === 1);
+        phaseEl.classList.toggle('is-mirror', phaseIdx === 2);
+      }
     }
 
     if (progressBar) {
@@ -704,98 +698,97 @@ function initHero3D() {
     const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
     lastTime = now;
 
+    cycleTime = (cycleTime + dt) % LOOP_DURATION;
+    const p = cycleTime / LOOP_DURATION;
+
     const isMobile = width < 768;
-    const progressDamping = isMobile ? 3.8 : 8.5;
-    smoothProgress += (targetProgress - smoothProgress) * Math.min(1, dt * progressDamping);
     smoothPointerX += (pointerX - smoothPointerX) * Math.min(1, dt * 5.0);
     smoothPointerY += (pointerY - smoothPointerY) * Math.min(1, dt * 5.0);
 
-    const p = smoothProgress;
-    const parallaxScale = 1 - smoothstep(0.18, 0.35, p) * 0.7;
+    syncPhaseUI(p);
+    syncNavDark();
 
-    syncDomBeat(p);
-
-    // Phase weights
-    const t01 = smoothstep(0.16, 0.30, p); // Beat 0 -> Beat 1 (Zoom + Light)
-    const t12 = smoothstep(0.45, 0.57, p); // Beat 1 -> Beat 2 (Lathe Machining)
-    const t23 = smoothstep(0.76, 0.87, p); // Beat 2 -> Beat 3 (Final Mirror)
+    // Smooth auto-loop weights:
+    // 0.00–0.18: Rusted intro rotation
+    // 0.18–0.28: Cutters engage & angle opens to show both faces
+    // 0.28–0.64: Dual lathe machining pass (rust -> CNC mirror)
+    // 0.64–0.74: Cutters retract & angle turns to showcase mirror
+    // 0.74–0.92: Clean mirror showcase
+    // 0.92–1.00: Seamless cross-fade back to rusted state for next cycle
+    const tToCut = smoothstep(0.16, 0.28, p);
+    const tToMirror = smoothstep(0.64, 0.76, p);
+    const tReset = smoothstep(0.92, 0.99, p);
 
     // Camera distance (aspect-aware on narrow portrait phones so rotor & cutters never clip)
-    const narrowScale = isMobile ? Math.max(1, 0.54 / Math.max(0.38, camera.aspect)) : 1;
-    const distBase = isMobile ? 10.8 * narrowScale : 8.4;
-    const distZoom = isMobile ? 7.0 * narrowScale : 4.8;
-    const distCut = isMobile ? 10.8 * narrowScale : 6.7;
-    const distFinal = isMobile ? 10.4 * narrowScale : 8.2;
+    const narrowScale = isMobile ? Math.max(1, 0.56 / Math.max(0.38, camera.aspect)) : 1;
+    const distBase = isMobile ? 10.6 * narrowScale : 10.2;
+    const distCut = isMobile ? 10.8 * narrowScale : 9.8;
+    const distMirror = isMobile ? 10.4 * narrowScale : 10.0;
 
-    let camZ = lerp(distBase, distZoom, t01);
-    camZ = lerp(camZ, distCut, t12);
-    camZ = lerp(camZ, distFinal, t23);
+    let camZ = lerp(distBase, distCut, tToCut);
+    camZ = lerp(camZ, distMirror, tToMirror);
+    camZ = lerp(camZ, distBase, tReset);
     camera.position.z = camZ;
 
-    // Stage X / Y offset (leaves room for text copy on desktop & mobile)
-    const posX1 = isMobile ? 0.0 : 1.05;
-    const posX2 = isMobile ? -0.44 : 0.45;
-    let stageX = lerp(0, posX1, t01);
-    stageX = lerp(stageX, posX2, t12);
-    stageX = lerp(stageX, 0, t23);
+    // Stage X / Y offset (kept cleanly between top headline and bottom CTA)
+    const posXCut = isMobile ? -0.42 : -0.32;
+    let stageX = lerp(0, posXCut, tToCut);
+    stageX = lerp(stageX, 0, tToMirror);
 
-    const posY0 = isMobile ? 0.16 : 0.06;
-    const posY1 = isMobile ? 0.62 : 0.0;
-    const posY2 = isMobile ? 0.64 : 0.0;
-    const posY3 = isMobile ? 0.34 : 0.05;
-    let stageY = lerp(posY0, posY1, t01);
-    stageY = lerp(stageY, posY2, t12);
-    stageY = lerp(stageY, posY3, t23);
+    const posYBase = isMobile ? 0.14 : -0.14;
+    const posYCut = isMobile ? 0.16 : -0.14;
+    let stageY = lerp(posYBase, posYCut, tToCut);
+    stageY = lerp(stageY, posYBase, tToMirror);
 
     stageGroup.position.set(stageX, stageY, 0);
 
     // Stage orientation (Euler angles)
-    const rotY0 = 0.48;
-    const rotY1 = -0.36;
-    const rotY2 = -0.92;
-    const rotY3 = 0.28;
-    let rotY = lerp(rotY0, rotY1, t01);
-    rotY = lerp(rotY, rotY2, t12);
-    rotY = lerp(rotY, rotY3, t23);
+    const rotYRust = 0.44;
+    const rotYCut = -0.82;
+    const rotYMirror = 0.30;
+    let rotY = lerp(rotYRust, rotYCut, tToCut);
+    rotY = lerp(rotY, rotYMirror, tToMirror);
+    rotY = lerp(rotY, rotYRust, tReset);
 
-    const rotX0 = 0.22;
-    const rotX1 = 0.10;
-    const rotX2 = 0.20;
-    const rotX3 = 0.16;
-    let rotX = lerp(rotX0, rotX1, t01);
-    rotX = lerp(rotX, rotX2, t12);
-    rotX = lerp(rotX, rotX3, t23);
+    const rotXRust = 0.20;
+    const rotXCut = 0.18;
+    const rotXMirror = 0.16;
+    let rotX = lerp(rotXRust, rotXCut, tToCut);
+    rotX = lerp(rotX, rotXMirror, tToMirror);
+    rotX = lerp(rotX, rotXRust, tReset);
 
+    const subtleBob = Math.sin(now * 0.0008) * 0.035;
     stageGroup.rotation.set(
-      rotX + smoothPointerY * 0.14 * parallaxScale,
-      rotY + smoothPointerX * 0.20 * parallaxScale,
+      rotX + subtleBob + smoothPointerY * 0.14,
+      rotY + smoothPointerX * 0.20,
       0
     );
 
-    // Spin speed boosts during Beat 2 machining pass
-    const machiningActivity = smoothstep(0.49, 0.55, p) * (1 - smoothstep(0.79, 0.85, p));
-    const spinSpeed = lerp(0.28, 3.6, machiningActivity);
+    // Spin speed boosts during dual-cutter machining pass
+    const machiningActivity = smoothstep(0.22, 0.30, p) * (1 - smoothstep(0.62, 0.70, p));
+    const spinSpeed = lerp(0.32, 3.6, machiningActivity);
     spinAngle += dt * spinSpeed;
     rotorGroup.rotation.z = spinAngle;
 
-    // Rust -> Mirror shader progress during Beat 2 (p: 0.54 -> 0.78)
-    const cutProgress = smoothstep(0.54, 0.78, p);
-    const activeCutRadius = p < 0.52 ? 1.08 : p >= 0.80 ? 0.0 : lerp(1.03, 0.54, cutProgress);
+    // Rust -> Mirror shader progress during machining pass (p: 0.28 -> 0.64)
+    const cutProgress = smoothstep(0.28, 0.64, p);
+    const activeCutRadius = p < 0.26 ? 1.08 : p >= 0.68 ? 0.0 : lerp(1.03, 0.54, cutProgress);
     discUniforms.uCutRadius.value = activeCutRadius;
-    discUniforms.uCutGlow.value = machiningActivity * (1 - smoothstep(0.76, 0.80, p));
+    discUniforms.uCutGlow.value = machiningActivity * (1 - smoothstep(0.62, 0.66, p));
+    discUniforms.uMirrorStrength.value = 1 - tReset;
 
     // Dual 3D lathe cutters slide in from right and track activeCutRadius
-    const cutterEngage = smoothstep(0.48, 0.55, p) * (1 - smoothstep(0.77, 0.84, p));
+    const cutterEngage = smoothstep(0.21, 0.29, p) * (1 - smoothstep(0.63, 0.71, p));
     if (cutterEngage > 0.01) {
       cuttersGroup.visible = true;
       const targetTipX = clamp01(activeCutRadius / 1.0) * R_OUT;
-      const parkOffsetX = (1 - cutterEngage) * 2.15;
+      const parkOffsetX = (1 - cutterEngage) * 2.25;
       cuttersGroup.position.set(targetTipX + parkOffsetX, 0, 0);
     } else {
       cuttersGroup.visible = false;
     }
 
-    // Subtle crimson accent light boost on dark machining beat
+    // Subtle crimson accent light boost during machining
     crimsonRim.intensity = lerp(1.8, 3.2, machiningActivity);
 
     renderer.render(scene, camera);
@@ -816,8 +809,8 @@ function initHero3D() {
     }
   });
 
-  computeScrollProgress();
-  smoothProgress = targetProgress;
+  syncNavDark();
+  syncPhaseUI(0);
 
   if ('IntersectionObserver' in window) {
     const heroObserver = new IntersectionObserver(

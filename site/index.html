@@ -133,12 +133,9 @@
 
   <main id="main">
     <section class="hero-3d" id="hero" aria-label="3D-презентация проточки тормозного диска">
-      <div class="hero-3d__sticky">
+      <div class="hero-3d__stage">
         <div class="hero-3d__bg-layer" aria-hidden="true">
-          <p class="hero-3d__bg-word hero-3d__bg-word--wide is-active" data-bg-beat="0">ТОЧКА<br>ПРОТОЧКИ</p>
-          <p class="hero-3d__bg-word" data-bg-beat="1">РЖАВЧИНА</p>
-          <p class="hero-3d__bg-word" data-bg-beat="2">ПРОТОЧКА</p>
-          <p class="hero-3d__bg-word hero-3d__bg-word--wide" data-bg-beat="3">ДО 430 ММ</p>
+          <p class="hero-3d__bg-word hero-3d__bg-word--wide is-active">ТОЧКА<br>ПРОТОЧКИ</p>
         </div>
 
         <canvas class="hero-3d__canvas" id="hero3dCanvas" aria-hidden="true"></canvas>
@@ -153,7 +150,7 @@
         </div>
 
         <div class="wrap hero-3d__ui">
-          <div class="hero-3d__beat hero-3d__beat--intro is-active" data-beat="0">
+          <div class="hero-3d__content">
             <div class="hero-3d__top">
               <p class="hero-3d__eyebrow">г. Коломна · проспект Кирова, 58г, бокс&nbsp;№&nbsp;157</p>
               <h1 class="hero-3d__title">Проточка тормозных дисков и&nbsp;барабанов.</h1>
@@ -171,64 +168,10 @@
                   </svg>
                 </a>
               </div>
-              <p class="hero-3d__scroll-cue" aria-hidden="true">
-                <span>Листайте вниз</span>
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="m6 9 6 6 6-6"/>
-                </svg>
+              <p class="hero-3d__phase mono" id="hero3dPhase" aria-live="off">
+                <span class="hero-3d__phase-dot" aria-hidden="true"></span>
+                <span id="hero3dPhaseText">Ржавчина и выработка</span>
               </p>
-            </div>
-          </div>
-
-          <div class="hero-3d__beat hero-3d__beat--side" data-beat="1">
-            <div class="hero-3d__copy-card">
-              <p class="hero-3d__eyebrow mono">01 / ПРОБЛЕМА</p>
-              <h2 class="hero-3d__heading">Биение и&nbsp;ржавчина.</h2>
-              <p class="hero-3d__text">
-                Коррозия, глубокие борозды и буртик по краю вызывают вибрацию руля, скрип и неравномерный износ колодок.
-              </p>
-            </div>
-          </div>
-
-          <div class="hero-3d__beat hero-3d__beat--side" data-beat="2">
-            <div class="hero-3d__copy-card">
-              <p class="hero-3d__eyebrow mono">02 / ПРОТОЧКА</p>
-              <h2 class="hero-3d__heading">Ровная плоскость с&nbsp;двух сторон.</h2>
-              <p class="hero-3d__text">
-                Два резца одновременно снимают ржавый слой с обеих сторон диска и выводят рабочую плоскость до заводской геометрии.
-              </p>
-            </div>
-          </div>
-
-          <div class="hero-3d__beat hero-3d__beat--final" data-beat="3">
-            <div class="hero-3d__top">
-              <p class="hero-3d__eyebrow mono">03 / РЕЗУЛЬТАТ</p>
-              <h2 class="hero-3d__heading hero-3d__heading--lg">Ровно. Как с&nbsp;завода.</h2>
-            </div>
-            <div class="hero-3d__bottom">
-              <dl class="hero-3d__specs">
-                <div class="hero-3d__spec">
-                  <dt>Проточка дисков</dt>
-                  <dd class="mono">от 1 000 ₽ / шт</dd>
-                </div>
-                <div class="hero-3d__spec">
-                  <dt>Диски и барабаны</dt>
-                  <dd class="mono">до 430 / 350 мм</dd>
-                </div>
-                <div class="hero-3d__spec">
-                  <dt>По записи</dt>
-                  <dd>Ожидание на месте</dd>
-                </div>
-              </dl>
-              <div class="hero-3d__actions">
-                <button class="btn btn--primary btn--lg" type="button" data-open-booking>Записаться</button>
-                <a class="link-chevron" href="#before-after">
-                  <span>Смотреть реальные работы</span>
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="m9 18 6-6-6-6"/>
-                  </svg>
-                </a>
-              </div>
             </div>
           </div>
         </div>
